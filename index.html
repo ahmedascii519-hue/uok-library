@@ -240,7 +240,17 @@ footer p{margin:0}
 
   // روابط فولدرات Drive لكل مادة: exams = امتحانات، notes = ملخصات، lectures = محاضرات
   const civil8 = [
-    {id:'pm',     name:'ادارة المشروعات',   art:'gantt', bg:'#1d4d3a', fg:'#f5f0e1', lectures:'',
+    {id:'pm',     name:'ادارة المشروعات',   art:'gantt', bg:'#1d4d3a', fg:'#f5f0e1',
+      lectures:[
+        {t:'المحاضرة 1 – مفهوم المشروع', en:'Lecture 1 Slides – Dr. Eltayeb A/Ellatif', f:'files/pm/slides-1.pdf', p:35, mb:1.7},
+        {t:'المحاضرة 2 – مدخل مفاهيمي لإدارة المشروعات', en:'Lecture 2 Slides – Dr. Eltayeb A/Ellatif', f:'files/pm/slides-2.pdf', p:28, mb:0.8},
+        {t:'المحاضرة 3 – مراحل المشروع ودراسة الجدوى', en:'Lecture 3 Slides – Dr. Eltayeb A/Ellatif', f:'files/pm/slides-3.pdf', p:85, mb:3.1},
+        {t:'المحاضرة 4 – إدارة تكلفة المشروع', en:'Lecture 4 Slides – Dr. Eltayeb A/Ellatif', f:'files/pm/slides-4.pdf', p:76, mb:2.6},
+        {t:'المحاضرة 5 – التمويل ومراقبة التكلفة والقيمة المكتسبة', en:'Lecture 5 Slides – Dr. Eltayeb A/Ellatif', f:'files/pm/slides-5.pdf', p:70, mb:2.8},
+        {t:'المحاضرة 6 – أساسيات تخطيط المشروع', en:'Lecture 6 Slides – Dr. Eltayeb A/Ellatif', f:'files/pm/slides-6.pdf', p:58, mb:2.1},
+        {t:'المحاضرة 7 – التنفيذ والمناقصات وخريطة جانت', en:'Lecture 7 Slides – Dr. Eltayeb A/Ellatif', f:'files/pm/slides-7.pdf', p:44, mb:2.2},
+        {t:'المحاضرة 8 – شبكات الأعمال والمسار الحرج', en:'Lecture 8 Slides – Dr. Eltayeb A/Ellatif', f:'files/pm/slides-8.pdf', p:69, mb:3.1}
+      ],
       exams:[
         {t:'حل امتحان الدور الأول 2026', en:'Final Exam 9/2/2026 – Model Answers', f:'files/pm/exam-2026-solution.pdf', p:10, mb:0.6},
         {t:'حل مثال 5 – المسار الحرج (CPM)', en:'CPM Example 5 – Step-by-step Solution', f:'files/pm/cpm-example-5-solution.pdf', p:7, mb:0.5}
