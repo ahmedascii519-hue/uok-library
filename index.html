@@ -152,7 +152,14 @@ footer p{margin:0}
 .wa svg{width:22px;height:22px}
 
 @media(max-width:980px){.nlay{grid-template-columns:minmax(0,1fr)}.mid{order:-1}.side{flex-direction:row;flex-wrap:wrap}.side>*{flex:1 1 240px}}
-@media(max-width:640px){.slide:first-child img{position:relative;height:150%;top:-44%;object-position:28% 50%}.hero::after{background:linear-gradient(to top,rgba(20,10,5,.88) 0%,rgba(20,10,5,.55) 60%,rgba(20,10,5,.4) 100%)}.hero{align-items:flex-end}}
+@media(max-width:640px){
+  /* الموبايل: الصورة كاملة فوق، والكلام تحتها */
+  .hero{display:block;min-height:0;padding-top:75vw}
+  .slide{bottom:auto;height:75vw}
+  .slide img,.slide:first-child img,.slide.on img{object-fit:contain;object-position:50% 50%;transform:none}
+  .hero::after{display:none}
+  .hero .txt{padding-block:22px 30px}
+}
 @media(prefers-reduced-motion:reduce){.slide,.slide img,.crs,.fold,.quote{transition:none}.slide img{transform:none}}
 </style>
 </head>
