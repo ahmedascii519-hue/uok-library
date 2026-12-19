@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة هندسة كردفان</title>
+<meta name="claude:search" content="موقع ملفات دراسة كلية الهندسة. أول ما تفتحه بتلاقي كلام تحفيزي فوق صور بتتبدل لوحدها، وبعدين تختار دفعتك، ثم المادة، وجوه كل مادة فولدرات امتحانات وملخصات ومحاضرات. ستايل قريب من صفحات نوشن بكروت عليها أغلفة مرسومة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#191919);
+--ink:light-dark(#37352f,#e6e3dd);
+--soft:light-dark(#787774,#a6a29a);
+--line:light-dark(#e9e9e7,#373530);
+--card:light-dark(#ffffff,#202020);
+--chip:light-dark(#f1f1ef,#2c2c2b);
+--blue:light-dark(#2f6fab,#7fb2e5);
+--warm:light-dark(#f8ecea,#3a2826);
+--cool:light-dark(#e7f1fb,#1f2c3a);
+--earth:#a63d17;
+--sun:#f5b400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(16px,4vw)}
+[hidden]{display:none!important}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:light-dark(rgba(255,255,255,.92),rgba(25,25,25,.92));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 17px Cairo,sans-serif;text-decoration:none}
+.logo span{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:var(--earth);color:var(--sun);font-size:19px}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 14px;border-radius:8px;min-height:44px;display:flex;align-items:center}
+nav a:hover,nav a[aria-current=page]{background:var(--chip)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* home hero */
+.hero{position:relative;min-height:min(calc(100vh - 56px),780px);background:#1f1510;overflow:hidden;color:#fff;display:flex;align-items:center}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.slide.on{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.05);transition:transform 7s linear}
+.slide.on img{transform:scale(1)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(20,10,5,.82) 0%,rgba(20,10,5,.55) 55%,rgba(20,10,5,.25) 100%);pointer-events:none}
+.hero .txt{position:relative;z-index:2;width:100%;padding-block:56px}
+.kick{font:600 16px Cairo,sans-serif;color:var(--sun);margin:0 0 14px}
+.quote{margin:0;max-width:24ch;font:700 clamp(30px,4.6vw,52px)/1.4 Amiri,"Noto Naskh Arabic",serif;min-height:3em;transition:opacity .6s}
+.quote.fade{opacity:0}
+.who{display:block;margin-top:10px;font:500 16px "IBM Plex Sans Arabic",sans-serif;color:#f1e4d6;min-height:1.6em}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:12px;font-weight:600;font-size:17px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--sun);color:#1f1510}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:34px;flex-wrap:wrap}
+.ctl button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.25);color:#fff;font-size:20px;cursor:pointer}
+.dots{display:flex}
+.dots button{border:0;background:none;padding:0;display:grid;place-items:center}
+.dots button::before{content:"";width:28px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);transition:background .3s}
+.dots button[aria-current=true]::before{background:var(--sun)}
+.cap{font-size:14px;color:#f1e4d6}
+
+/* notion pages */
+.page{padding-block:clamp(28px,5vw,60px)}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--soft);margin-bottom:18px}
+.crumbs a{text-decoration:none;padding:4px 6px;border-radius:6px}
+.crumbs a:hover{background:var(--chip)}
+.ptitle{font:700 clamp(30px,4.4vw,46px)/1.25 Amiri,"Noto Naskh Arabic",serif;margin-bottom:26px}
+.nlay{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,250px);gap:clamp(20px,3vw,44px);align-items:start}
+.side{display:flex;flex-direction:column;gap:18px;border-top:1px solid var(--line);padding-top:18px}
+.callout{margin:0;padding:16px 18px;border-inline-start:3px solid var(--ink);font:italic 400 19px/1.75 Amiri,"Noto Naskh Arabic",serif}
+.callout cite{display:block;font:normal 14px "IBM Plex Sans Arabic",sans-serif;color:var(--soft);margin-top:6px}
+.callout.warm{background:var(--warm)}
+.callout.cool{background:var(--cool)}
+.sec{font:700 24px Amiri,"Noto Naskh Arabic",serif;color:var(--blue);border-inline-start:3px solid var(--blue);padding-inline-start:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:6px 14px;font-size:15px}
+.hint{font-size:14px;color:var(--soft)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.crs{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;box-shadow:0 1px 2px rgba(15,15,15,.06);transition:box-shadow .2s,transform .2s}
+.crs:hover{box-shadow:0 6px 18px rgba(15,15,15,.12);transform:translateY(-2px)}
+.crs svg{display:block;width:100%;height:auto;aspect-ratio:300/170}
+.crs .t{display:flex;align-items:center;gap:8px;padding:12px 14px 4px;font-size:16px;font-weight:500;border-top:1px solid var(--line)}
+.crs .t i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #e0533d;color:#e0533d;display:grid;place-items:center;font-size:9px}
+.crs small{display:block;padding:0 14px 12px;color:var(--soft);font-size:13px}
+.crs.off{opacity:.75}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:8px;color:var(--soft);text-align:center}
+
+/* subject page */
+.cover{border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-bottom:22px}
+.cover svg{display:block;width:100%;height:auto;max-height:230px}
+.folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.fold{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:8px;border:1px solid var(--line);background:var(--card);text-decoration:none;transition:box-shadow .2s,transform .2s}
+.fold:hover{box-shadow:0 6px 18px rgba(15,15,15,.12);transform:translateY(-2px)}
+.fold svg{width:46px;height:38px}
+.fold b{font:700 22px Amiri,"Noto Naskh Arabic",serif}
+.fold small{color:var(--soft);font-size:14px}
+.fold .go{margin-top:6px;font-weight:600;color:var(--blue);font-size:15px}
+.fold.off .go{color:var(--soft)}
+
+/* files list */
+.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.files li{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);flex-wrap:wrap}
+.files .pdf{flex:none;width:46px;height:56px;border-radius:6px;color:#fff;display:grid;place-items:center;font:700 13px "IBM Plex Sans Arabic",sans-serif;clip-path:polygon(0 0,72% 0,100% 22%,100% 100%,0 100%)}
+.files .meta{flex:1 1 220px;display:flex;flex-direction:column}
+.files .meta b{font-size:17px;font-weight:600}
+.files .meta small{color:var(--soft);font-size:13px}
+.files .meta small[dir=ltr]{text-align:right}
+.files .acts{display:flex;gap:8px}
+.files .acts a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+.files .open{background:var(--blue);color:#fff}
+.files .dl{background:var(--chip)}
+.files .acts a:hover{filter:brightness(1.08)}
+
+/* upload */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;counter-reset:s;margin-top:10px}
+.step{border-top:3px solid var(--blue);padding-top:14px}
+.step h3{font:700 21px Amiri,serif}
+.step h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--chip);margin-inline-end:10px;font:600 15px "IBM Plex Sans Arabic",sans-serif}
+.step p{color:var(--soft);margin:6px 0 0}
+
+footer{border-top:1px solid var(--line);padding-block:26px;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer p{margin:0}
+.contact a{color:#1f8f4e;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.contact a:hover{text-decoration:underline}
+.wa{position:fixed;bottom:18px;left:18px;z-index:20;display:flex;align-items:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.2);min-height:48px}
+.wa svg{width:22px;height:22px}
+
+@media(max-width:980px){.nlay{grid-template-columns:minmax(0,1fr)}.mid{order:-1}.side{flex-direction:row;flex-wrap:wrap}.side>*{flex:1 1 240px}}
+@media(max-width:640px){.hero::after{background:linear-gradient(to top,rgba(20,10,5,.88) 0%,rgba(20,10,5,.55) 60%,rgba(20,10,5,.4) 100%)}.hero{align-items:flex-end}}
+@media(prefers-reduced-motion:reduce){.slide,.slide img,.crs,.fold,.quote{transition:none}.slide img{transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#home"><span>ه</span>مكتبة هندسة كردفان</a>
+    <nav aria-label="القائمة">
+      <a href="#home" data-v="home">الرئيسية</a>
+      <a href="#batches" data-v="batches">الدفعات</a>
+      <a href="#upload" data-v="upload">ارفع ملف</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 1) الرئيسية: الكلام الإيجابي فوق الصور -->
+  <section id="v-home" class="hero" aria-label="الرئيسية">
+    <div class="slide on"><img src="img/batch23.jpg" alt="طلاب الدفعة 23 متصورين من فوق وهم بيبصوا للكاميرا"></div>
+    <div class="slide"><img src="img/campus.jpg" alt="مباني كلية الهندسة والشجر متصورة من فوق"></div>
+    <div class="slide"><img src="img/courtyard.jpg" alt="ساحة الكلية والمسجد والطلاب واقفين في دايرة"></div>
+    <div class="txt wrap">
+      <p class="kick">كلية الهندسة – جامعة كردفان – خور طقت</p>
+      <blockquote class="quote" id="quote">«خطوات صغيرة كل يوم، بتوصلك لإنجازات كبيرة بكرة.»</blockquote>
+      <span class="who" id="who"></span>
+      <div class="cta">
+        <a class="btn main" href="#batches">اختار دفعتك ←</a>
+        <a class="btn ghost" href="#upload">ارفع ملف</a>
+      </div>
+      <div class="ctl">
+        <button id="prev" type="button" aria-label="السابق">›</button>
+        <div class="dots" id="dots" role="group" aria-label="اختيار الصورة"></div>
+        <button id="next" type="button" aria-label="التالي">‹</button>
+        <span class="cap" id="cap"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2) الدفعات / 3) المواد / 4) المادة / ارفع ملف -->
+  <section id="v-page" class="page" hidden>
+    <div class="wrap" id="page"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>مكتبة هندسة كردفان – من طلاب الكلية ولأجلهم</p>
+    <p class="contact">للاستفسار والتواصل: <a href="https://wa.me/201014135882" target="_blank" rel="noopener">واتساب <bdi dir="ltr">+20 101 413 5882</bdi></a></p>
+    <p>جامعة كردفان · كلية الهندسة · خور طقت</p>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/201014135882" target="_blank" rel="noopener" aria-label="تواصل معانا على واتساب">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+  استفسار؟
+</a>
+
+<script>
+{
+  // ================= البيانات: عدّل هنا =================
+  // الكلام الإيجابي اللي بيظهر أول ما الموقع يفتح (واحد مع كل صورة)
+  const quotes = [
+    {q:'«خطوات صغيرة كل يوم، بتوصلك لإنجازات كبيرة بكرة.»', who:'', cap:'دفعة 23 – خور طقت'},
+    {q:'«العلماء بيدرسوا العالم زي ما هو، والمهندسين بيبنوا العالم اللي عمره ما كان موجود.»', who:'ثيودور فون كارمان', cap:'مباني الكلية من فوق'},
+    {q:'«المهندس الشاطر مش اللي عمره ما وقع، ده اللي كل مرة بيقوم أقوى.»', who:'', cap:'ساحة الكلية والمسجد'}
+  ];
+
+  // روابط فولدرات Drive لكل مادة: exams = امتحانات، notes = ملخصات، lectures = محاضرات
+  const civil8 = [
+    {id:'pm',     name:'ادارة المشروعات',   art:'gantt', bg:'#1d4d3a', fg:'#f5f0e1', lectures:'',
+      exams:[
+        {t:'حل امتحان الدور الأول 2026', en:'Final Exam 9/2/2026 – Model Answers', f:'files/pm/exam-2026-solution.pdf', p:10, mb:0.6},
+        {t:'حل مثال 5 – المسار الحرج (CPM)', en:'CPM Example 5 – Step-by-step Solution', f:'files/pm/cpm-example-5-solution.pdf', p:7, mb:0.5}
+      ],
+      // الفولدر ممكن يبقى رابط Drive أو قايمة ملفات مرفوعة على الموقع نفسه
+      notes:[
+        {t:'المحاضرة 1 – مفهوم المشروع', en:'The Project Concept', f:'files/pm/lecture-1.pdf', p:15, mb:1.7},
+        {t:'المحاضرة 2 – مدخل مفاهيمي لإدارة المشروعات', en:'Project Management Concepts', f:'files/pm/lecture-2.pdf', p:10, mb:1.5},
+        {t:'المحاضرة 3 – مراحل المشروع ودراسة الجدوى', en:'Project Phases & Feasibility Study', f:'files/pm/lecture-3.pdf', p:28, mb:3.8},
+        {t:'المحاضرة 4 – إدارة تكلفة المشروع', en:'Project Cost Management', f:'files/pm/lecture-4.pdf', p:22, mb:3.2},
+        {t:'المحاضرة 5 – التمويل ومراقبة التكلفة والقيمة المكتسبة', en:'Funding, Cost Control & Earned Value', f:'files/pm/lecture-5.pdf', p:19, mb:3.0},
+        {t:'المحاضرة 6 – أساسيات تخطيط المشروع', en:'Fundamentals of Planning', f:'files/pm/lecture-6.pdf', p:19, mb:2.6},
+        {t:'المحاضرة 7 – التنفيذ والمناقصات وخريطة جانت', en:'Execution, Tendering & Gantt Charts', f:'files/pm/lecture-7.pdf', p:15, mb:2.2},
+        {t:'المحاضرة 8 – شبكات الأعمال والمسار الحرج', en:'Work Networks – CPM & PERT', f:'files/pm/lecture-8.pdf', p:22, mb:2.9},
+        {t:'ملزمة الكبسولة – المحاضرات 1 لـ 8 + امتحان مقترح محلول', en:'Exam Capsule – Lectures 1–8 + Mock Exam', f:'files/pm/capsule-1-8.pdf', p:20, mb:0.9}
+      ]},
+    {id:'sa2',    name:'تحليل الانشاءات 2',  art:'truss', bg:'#2a5d8f', fg:'#ffffff', exams:'', notes:'', lectures:''},
+    {id:'san2',   name:'هندسة صحية 2',      art:'pipe',  bg:'#e3f1f4', fg:'#1b6f8a', exams:'', notes:'', lectures:''},
+    {id:'mat3',   name:'م. مواد 3',         art:'brick', bg:'#efe3c8', fg:'#6b3f1d', exams:'', notes:'', lectures:''},
+    {id:'maint',  name:'صيانة وتأهيل منشآت', art:'fix',   bg:'#5b3a29', fg:'#fbe3c9', exams:'', notes:'', lectures:''},
+    {id:'irr',    name:'ه. ري وصرف',        art:'canal', bg:'#d9ecd2', fg:'#24543a', exams:'', notes:'', lectures:''},
+    {id:'comp',   name:'ت. حاسوب',          art:'pc',    bg:'#24292f', fg:'#e6edf3', exams:'', notes:'', lectures:''}
+  ];
+
+  const batches = [
+    {id:'22-23', n:'22 & 23', dept:'هندسة مدنية', sem:'الفصل الثامن', bg:'#a63d17', fg:'#fff', subjects:civil8},
+    {id:'24', n:'24', bg:'#2a5d8f', fg:'#fff', subjects:[]},
+    {id:'25', n:'25', bg:'#1d4d3a', fg:'#f5f0e1', subjects:[]},
+    {id:'26', n:'26', bg:'#efe3c8', fg:'#6b3f1d', subjects:[]},
+    {id:'27', n:'27', bg:'#24292f', fg:'#e6edf3', subjects:[]},
+    {id:'28', n:'28', bg:'#e3f1f4', fg:'#1b6f8a', subjects:[]}
+  ];
+
+  const uploadForm = ''; // رابط Google Form للرفع
+
+  // فولدرات كل مادة: [المفتاح، الاسم، الوصف، اللون]
+  const FOLDERS = [
+    ['exams', 'امتحانات', 'امتحانات السنين اللي فاتت والحلول', '#e0533d'],
+    ['notes', 'ملخصات', 'ملازم وملخصات الطلاب', '#2f6fab'],
+    ['lectures', 'محاضرات', 'سلايدات ونوتات المحاضرات', '#1d4d3a']
+  ];
+  // =======================================================
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ---------- رسومات الأغلفة ----------
+  const accent = {gantt:'#f5b400', truss:'#ffd166', pipe:'#2a9ec2', brick:'#d98b55', fix:'#ffb26b', canal:'#3d8fd1', pc:'#7ee787'};
+  const art = {
+    gantt: (f, a) => `<g fill="${f}">${[[60,70,90],[120,92,70],[90,114,110],[170,136,60]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="13" rx="6" opacity=".9"/>`).join('')}</g><path d="M50 62v92M50 154h210" stroke="${f}" stroke-width="2" opacity=".5"/><circle cx="246" cy="76" r="9" fill="${a}"/>`,
+    truss: (f, a) => `<g stroke="${f}" stroke-width="4" fill="none" stroke-linejoin="round"><path d="M60 140h180M60 140l45-50h90l45 50M105 90l30 50 30-50 30 50"/></g><path d="M52 154l8-14 8 14zM232 154l8-14 8 14z" fill="${f}"/><path d="M150 52v30M143 74l7 9 7-9" stroke="${a}" stroke-width="3" fill="none"/>`,
+    pipe: (f, a) => `<path d="M40 122h120a20 20 0 0 0 20-20V70" stroke="${f}" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M226 74c-14 20-22 32-22 44a22 22 0 0 0 44 0c0-12-8-24-22-44z" fill="${a}"/><path d="M216 120a10 10 0 0 0 10 10" stroke="#fff" stroke-width="3" fill="none"/>`,
+    brick: (f, a) => `<g fill="${a}" stroke="${f}" stroke-width="3">${[[60,128],[110,128],[160,128],[85,106],[135,106],[110,84]].map(([x,y])=>`<rect x="${x}" y="${y}" width="48" height="20" rx="2"/>`).join('')}</g><g fill="none" stroke="${f}" stroke-width="3"><ellipse cx="236" cy="82" rx="20" ry="7"/><path d="M216 82v62a20 7 0 0 0 40 0V82"/></g>`,
+    fix: (f, a) => `<path d="M60 150V78l50-26 50 26v72z" fill="none" stroke="${f}" stroke-width="4" stroke-linejoin="round"/><path d="M108 82l-8 18 10 10-8 22" stroke="${a}" stroke-width="3" fill="none"/><rect x="74" y="110" width="20" height="40" fill="${f}" opacity=".5"/><g transform="rotate(-40 220 110)"><rect x="212" y="84" width="16" height="64" rx="5" fill="${f}"/><path d="M204 84a16 16 0 1 1 32 0h-9v-8h-14v8z" fill="${f}"/></g>`,
+    canal: (f, a) => `<path d="M30 92h60l30 46h60l30-46h60" stroke="${f}" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M110 122q10-6 20 0t20 0t20 0" stroke="${a}" stroke-width="4" fill="none"/><path d="M104 132q13-6 26 0t26 0t26 0" stroke="${a}" stroke-width="3" fill="none" opacity=".6"/><g fill="${f}">${[40,60,236,256].map(x=>`<path d="M${x} 92c-2-12 2-20 6-26 4 6 8 14 6 26z"/>`).join('')}</g>`,
+    pc: (f, a) => `<rect x="80" y="58" width="140" height="86" rx="8" fill="none" stroke="${f}" stroke-width="4"/><path d="M130 160h40M150 144v16" stroke="${f}" stroke-width="4"/><g font-family="monospace" font-size="15" fill="${a}"><text x="96" y="88">for i in</text><text x="96" y="110" fill="${f}">  M = w·L²/8</text><text x="96" y="130" opacity=".7">end</text></g>`,
+    batch: (f, a, n) => `<text x="150" y="122" text-anchor="middle" fill="${f}" font-family="Cairo,sans-serif" font-weight="800" font-size="64" direction="ltr">${esc(n)}</text><path d="M70 140h160" stroke="${f}" stroke-width="3" opacity=".5"/>`
+  };
+  const cover = (title, bg, fg, kind, extra) => `<svg viewBox="0 0 300 170" role="img" aria-label="${esc(title)}"><rect width="300" height="170" fill="${bg}"/><text x="150" y="38" text-anchor="middle" direction="rtl" fill="${fg}" font-family="Cairo,sans-serif" font-weight="800" font-size="22">${esc(title)}</text>${art[kind](fg, accent[kind] || '#f5b400', extra)}</svg>`;
+
+  const callouts = (a, b) => ({
+    right: `<blockquote class="callout warm">${quotes[a].q}${quotes[a].who ? `<cite>${quotes[a].who}</cite>` : ''}</blockquote>`,
+    left: `<blockquote class="callout cool">${quotes[b].q}${quotes[b].who ? `<cite>${quotes[b].who}</cite>` : ''}</blockquote>`
+  });
+  const layout = (title, crumbs, mid, qa, qb) => {
+    const c = callouts(qa, qb);
+    return `<div class="crumbs">${crumbs}</div><h1 class="ptitle">${title}</h1>
+      <div class="nlay"><aside class="side">${c.right}</aside><div class="mid">${mid}</div><aside class="side">${c.left}</aside></div>`;
+  };
+  const crumb = list => list.map(([t, h]) => h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`).join('<span aria-hidden="true">‹</span>');
+
+  // ---------- الصفحات ----------
+  const views = {
+    batches: () => layout('اختار دفعتك', crumb([['الرئيسية', '#home'], ['الدفعات']]), `
+      <h2 class="sec">الدفعات</h2>
+      <div class="bar"><span class="chip">▦ كل الدفعات</span><span class="hint">اضغط على دفعتك عشان تشوف موادها</span></div>
+      <div class="gal">${batches.map(b => `
+        <a class="crs${b.subjects.length ? '' : ' off'}" href="#b-${b.id}">
+          ${cover(b.subjects.length ? b.dept : 'الدفعة', b.bg, b.fg, 'batch', b.n)}
+          <span class="t"><i aria-hidden="true">▶</i>الدفعة <bdi dir="ltr">${esc(b.n)}</bdi></span>
+          <small>${b.subjects.length ? `${b.subjects.length} مواد · ${esc(b.sem)}` : 'المواد قريبًا'}</small>
+        </a>`).join('')}</div>`, 1, 0),
+
+    batch: b => layout(`الدفعة <bdi dir="ltr">${esc(b.n)}</bdi>${b.dept ? ' – ' + esc(b.dept) : ''}`,
+      crumb([['الرئيسية', '#home'], ['الدفعات', '#batches'], ['الدفعة ' + b.n]]), `
+      <h2 class="sec">${b.sem ? 'مواد ' + esc(b.sem) : 'المواد'}</h2>
+      <div class="bar"><span class="chip">▦ ${b.subjects.length} مواد</span><span class="hint">اضغط على المادة عشان تفتح الامتحانات والملخصات والمحاضرات</span></div>
+      ${b.subjects.length ? `<div class="gal">${b.subjects.map(s => `
+        <a class="crs" href="#s-${b.id}-${s.id}">
+          ${cover(s.name, s.bg, s.fg, s.art)}
+          <span class="t"><i aria-hidden="true">▶</i>${esc(s.name)}</span>
+          <small>امتحانات · ملخصات · محاضرات</small>
+        </a>`).join('')}</div>` : '<div class="empty">مواد الدفعة دي لسه بتتضاف. لو عندك ملفات ليها، ارفعها من «ارفع ملف».</div>'}`, 1, 0),
+
+    subject: (b, s) => {
+      const f = FOLDERS.map(([k, t, d, c]) => {
+        const v = s[k];
+        if (Array.isArray(v) && v.length) return [t, `${v.length} ملفات · ${d}`, `#f-${b.id}-${s.id}-${k}`, c, true];
+        return [t, d, typeof v === 'string' ? v : '', c, false];
+      });
+      return layout(esc(s.name), crumb([['الرئيسية', '#home'], ['الدفعات', '#batches'], ['الدفعة ' + b.n, '#b-' + b.id], [s.name]]), `
+        <div class="cover" style="background:${s.bg}">${cover(s.name, s.bg, s.fg, s.art)}</div>
+        <h2 class="sec">ملفات المادة</h2>
+        <div class="bar"><span class="chip">▦ 3 فولدرات</span><span class="hint">اضغط على الفولدر عشان تشوف ملفاته</span></div>
+        <div class="folders">${f.map(([t, d, link, c, inSite]) => `
+          <a class="fold${link ? '' : ' off'}" href="${link ? esc(link) : location.hash}" ${inSite ? '' : link ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}>
+            <svg viewBox="0 0 46 38" aria-hidden="true"><path d="M2 8a4 4 0 0 1 4-4h11l5 5h18a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="${c}"/><path d="M2 14h42" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></svg>
+            <b>${t}</b><small>${d}</small>
+            <span class="go">${link ? 'افتح الفولدر ←' : 'قريبًا'}</span>
+          </a>`).join('')}</div>`, 0, 2);
+    },
+
+    folder: (b, s, k) => {
+      const [, t, , c] = FOLDERS.find(x => x[0] === k);
+      const list = s[k];
+      return layout(`${t} – ${esc(s.name)}`, crumb([['الرئيسية', '#home'], ['الدفعات', '#batches'], ['الدفعة ' + b.n, '#b-' + b.id], [s.name, `#s-${b.id}-${s.id}`], [t]]), `
+        <h2 class="sec">${t}</h2>
+        <div class="bar"><span class="chip">▤ ${list.length} ملفات PDF</span><span class="hint">«افتح» بيعرض الملف، و«تحميل» بينزّله على جهازك</span></div>
+        <ol class="files">${list.map((x, i) => `
+          <li>
+            <span class="pdf" style="background:${c}" aria-hidden="true">PDF</span>
+            <div class="meta">
+              <b>${esc(x.t)}</b>
+              <small dir="ltr">${esc(x.en)}</small>
+              <small>${x.p} صفحة · ${x.mb} ميجا</small>
+            </div>
+            <div class="acts">
+              <a class="open" href="${esc(x.f)}" target="_blank" rel="noopener">افتح</a>
+              <a class="dl" href="${esc(x.f)}" download="${esc(x.t)}.pdf">تحميل</a>
+            </div>
+          </li>`).join('')}</ol>`, 0, 2);
+    },
+
+    upload: () => layout('عايز ترفع ملف؟', crumb([['الرئيسية', '#home'], ['ارفع ملف']]), `
+      <h2 class="sec">3 خطوات بس</h2>
+      <div class="steps">
+        <div class="step"><h3>جهّز الملف</h3><p>PDF أو صور واضحة، وسمّيه باسم المادة ونوعه، مثلًا «تحليل الانشاءات 2 – امتحان».</p></div>
+        <div class="step"><h3>ارفعه من النموذج</h3><p>اختار الدفعة والمادة، وحدد هو امتحان ولا ملخص ولا محاضرة.</p></div>
+        <div class="step"><h3>بيتراجع ويظهر</h3><p>مندوب الدفعة بيراجعه وبيحطه في الفولدر الصح.</p></div>
+      </div>
+      <p style="margin-top:24px"><a class="btn main" ${uploadForm ? `href="${esc(uploadForm)}" target="_blank" rel="noopener"` : 'href="#upload" aria-disabled="true"'}>${uploadForm ? 'افتح نموذج الرفع ←' : 'نموذج الرفع قريبًا'}</a></p>`, 2, 1)
+  };
+
+  // ---------- التنقل ----------
+  const home = document.getElementById('v-home');
+  const pageSec = document.getElementById('v-page');
+  const page = document.getElementById('page');
+  const route = () => {
+    const h = location.hash.slice(1) || 'home';
+    let html = null, nav = 'batches';
+    if (h === 'batches') html = views.batches();
+    else if (h === 'upload') { html = views.upload(); nav = 'upload'; }
+    else if (h.startsWith('b-')) { const b = batches.find(x => 'b-' + x.id === h); if (b) html = views.batch(b); }
+    else if (h.startsWith('f-')) {
+      for (const b of batches) for (const s of b.subjects) for (const [k] of FOLDERS)
+        if (h === `f-${b.id}-${s.id}-${k}` && Array.isArray(s[k])) html = views.folder(b, s, k);
+    }
+    else if (h.startsWith('s-')) {
+      for (const b of batches) { const s = b.subjects.find(x => `s-${b.id}-${x.id}` === h); if (s) { html = views.subject(b, s); break; } }
+    }
+    if (html === null) nav = 'home';
+    home.hidden = html !== null;
+    pageSec.hidden = html === null;
+    if (html !== null) page.innerHTML = html;
+    document.querySelectorAll('nav a').forEach(a => a.dataset.v === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    window.scrollTo(0, 0);
+  };
+  addEventListener('hashchange', route);
+
+  // ---------- تحميل الملفات ----------
+  // على GitHub Pages «تحميل» رابط عادي بينزّل الملف على طول.
+  // جوه صفحة Claude بس، الروابط العادية مابتنزّلش، فبنحوّل التحميل لنظام downloads بتاع Claude.
+  if (window.claude?.use) {
+    let dlApi;
+    page.addEventListener('click', async e => {
+      const a = e.target.closest('a.dl');
+      if (!a) return;
+      e.preventDefault();
+      const old = a.textContent;
+      a.textContent = 'جاري التحميل…';
+      try {
+        const dl = await (dlApi ??= window.claude.use('downloads').catch(() => null));
+        if (!dl) throw {code: 'unavailable'};
+        const blob = await fetch(a.getAttribute('href')).then(r => { if (!r.ok) throw 0; return r.blob(); });
+        await dl.save({filename: a.getAttribute('download'), data: blob});
+        a.textContent = 'اتحمّل ✓';
+      } catch (err) {
+        a.textContent = err?.code === 'declined' ? old : 'ماتحمّلش، جرّب «افتح»';
+      }
+      setTimeout(() => { if (a.isConnected) a.textContent = old; }, 4000);
+    });
+  }
+
+  // ---------- الصور والكلام الإيجابي ----------
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const qEl = document.getElementById('quote'), wEl = document.getElementById('who'), cEl = document.getElementById('cap');
+  dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="الصورة ${i + 1}"></button>`).join('');
+  const dbtn = [...dots.children];
+  let cur = 0, timer = null;
+  const show = i => {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+    dbtn.forEach((d, k) => d.setAttribute('aria-current', k === cur));
+    qEl.classList.add('fade');
+    setTimeout(() => { qEl.textContent = quotes[cur].q; wEl.textContent = quotes[cur].who ? '— ' + quotes[cur].who : ''; cEl.textContent = quotes[cur].cap; qEl.classList.remove('fade'); }, 300);
+  };
+  const play = () => { clearInterval(timer); timer = setInterval(() => show(cur + 1), 6000); };
+  dbtn.forEach((d, k) => d.addEventListener('click', () => { show(k); play(); }));
+  document.getElementById('next').addEventListener('click', () => { show(cur + 1); play(); });
+  document.getElementById('prev').addEventListener('click', () => { show(cur - 1); play(); });
+  document.addEventListener('keydown', e => {
+    if (home.hidden || e.target.matches('input,textarea')) return;
+    if (e.key === 'ArrowLeft') { show(cur + 1); play(); }
+    if (e.key === 'ArrowRight') { show(cur - 1); play(); }
+  });
+  home.addEventListener('mouseenter', () => clearInterval(timer));
+  home.addEventListener('mouseleave', play);
+
+  route();
+  show(0); play();
+}
+</script>
+</body>
+</html>
