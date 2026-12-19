@@ -47,6 +47,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .slide.on{opacity:1}
 .slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.05);transition:transform 7s linear}
 .slide.on img{transform:scale(1)}
+.slide:first-child img{object-position:30% 50%}
+.me{position:absolute;z-index:1;transform:translate(-50%,-50%) rotate(-8deg);border:3px solid #8a3ffc;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 14px rgba(138,63,252,.9);pointer-events:none;animation:me 2.2s ease-in-out infinite}
+@keyframes me{50%{box-shadow:0 0 0 4px rgba(255,255,255,.35),0 0 22px rgba(138,63,252,1)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(20,10,5,.82) 0%,rgba(20,10,5,.55) 55%,rgba(20,10,5,.25) 100%);pointer-events:none}
 .hero .txt{position:relative;z-index:2;width:100%;padding-block:56px}
 .kick{font:600 16px Cairo,sans-serif;color:var(--sun);margin:0 0 14px}
@@ -152,8 +155,8 @@ footer p{margin:0}
 .wa svg{width:22px;height:22px}
 
 @media(max-width:980px){.nlay{grid-template-columns:minmax(0,1fr)}.mid{order:-1}.side{flex-direction:row;flex-wrap:wrap}.side>*{flex:1 1 240px}}
-@media(max-width:640px){.hero::after{background:linear-gradient(to top,rgba(20,10,5,.88) 0%,rgba(20,10,5,.55) 60%,rgba(20,10,5,.4) 100%)}.hero{align-items:flex-end}}
-@media(prefers-reduced-motion:reduce){.slide,.slide img,.crs,.fold,.quote{transition:none}.slide img{transform:none}}
+@media(max-width:640px){.slide:first-child img{position:relative;height:150%;top:-44%;object-position:28% 50%}.hero::after{background:linear-gradient(to top,rgba(20,10,5,.88) 0%,rgba(20,10,5,.55) 60%,rgba(20,10,5,.4) 100%)}.hero{align-items:flex-end}}
+@media(prefers-reduced-motion:reduce){.slide,.slide img,.crs,.fold,.quote{transition:none}.slide img{transform:none}.me{animation:none}}
 </style>
 </head>
 <body>
@@ -173,7 +176,7 @@ footer p{margin:0}
 <main>
   <!-- 1) الرئيسية: الكلام الإيجابي فوق الصور -->
   <section id="v-home" class="hero" aria-label="الرئيسية">
-    <div class="slide on"><img src="img/batch23.jpg" alt="طلاب الدفعة 23 متصورين من فوق وهم بيبصوا للكاميرا"></div>
+    <div class="slide on"><img src="img/batch23.jpg" alt="طلاب الدفعة 23 متصورين من فوق وهم بيبصوا للكاميرا"><span class="me" id="me" aria-hidden="true"></span></div>
     <div class="slide"><img src="img/campus.jpg" alt="مباني كلية الهندسة والشجر متصورة من فوق"></div>
     <div class="slide"><img src="img/courtyard.jpg" alt="ساحة الكلية والمسجد والطلاب واقفين في دايرة"></div>
     <div class="txt wrap">
@@ -471,6 +474,20 @@ footer p{margin:0}
     if (e.key === 'ArrowLeft') { show(cur + 1); play(); }
     if (e.key === 'ArrowRight') { show(cur - 1); play(); }
   });
+  // علامة على صاحب الموقع في صورة الدفعة (مكانه في الصورة الأصلية 1000×666: x=301, y=323)
+  const me = {img: slides[0].querySelector('img'), x: 301, y: 323, ring: document.getElementById('me')};
+  const placeMe = () => {
+    const {img, ring} = me, W = img.clientWidth, H = img.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !W) return;
+    const s = Math.max(W / nw, H / nh);
+    const [px, py] = getComputedStyle(img).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+    const x = img.offsetLeft + (W - nw * s) * px + me.x * s, y = img.offsetTop + (H - nh * s) * py + me.y * s;
+    ring.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(40, 40 * s)}px;height:${Math.max(52, 52 * s)}px`;
+  };
+  me.img.complete ? placeMe() : me.img.addEventListener('load', placeMe);
+  addEventListener('resize', placeMe);
+  new ResizeObserver(placeMe).observe(home);
+
   home.addEventListener('mouseenter', () => clearInterval(timer));
   home.addEventListener('mouseleave', play);
 
