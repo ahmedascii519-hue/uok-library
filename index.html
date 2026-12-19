@@ -124,6 +124,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .step h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--chip);margin-inline-end:10px;font:600 15px "IBM Plex Sans Arabic",sans-serif}
 .step p{color:var(--soft);margin:6px 0 0}
 
+/* مندوب الدفعة */
+.rep{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-inline-start:4px solid #1f8f4e;border-radius:10px;padding:12px 14px;margin:0 0 18px;background:#fff}
+.rep.off{border-inline-start-color:var(--line);background:var(--chip)}
+.rep .ico{font-size:22px}
+.rep div{flex:1 1 180px;display:grid;gap:2px}
+.rep small{color:var(--soft)}
+.rep a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:8px;background:#25d366;color:#fff;text-decoration:none;font-weight:600}
+
 /* اقتراحات */
 .lead{color:var(--soft);margin:0 0 18px;max-width:60ch}
 .ideas{display:grid;gap:10px;max-width:560px}
@@ -136,9 +144,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .kinds span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
 .kinds input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
 .kinds input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
-.ideas textarea,.ideas select{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit}
-.ideas select{min-height:48px}
-.ideas textarea:focus,.ideas select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.ideas input:not([type=radio]),.ideas textarea,.ideas select{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit}
+.ideas select,.ideas input:not([type=radio]){min-height:48px}
+.ideas input:not([type=radio]):focus,.ideas textarea:focus,.ideas select:focus{outline:2px solid var(--blue);outline-offset:1px}
 .ideas .btn{justify-self:start;margin-top:8px;border:0;cursor:pointer;font:inherit;font-weight:600}
 .ideas .err{color:#c0392b;margin:0}
 .ideas .note{color:var(--soft);font-size:14px;margin:4px 0 0}
@@ -257,16 +265,20 @@ footer p{margin:0}
     {id:'comp',   name:'ت. حاسوب',          art:'pc',    bg:'#24292f', fg:'#e6edf3', exams:'', notes:'', lectures:''}
   ];
 
+  // مندوب كل دفعة: rep:{name:'الاسم', phone:'249912345678'} (الرقم بالكود الدولي من غير + ولا مسافات)
+  // لو الدفعة مالهاش مندوب لسه، الملفات بتروح على رقم صاحب الموقع
+  const OWNER = {name:'إدارة الموقع', phone:'201014135882'};
   const batches = [
-    {id:'22-23', n:'22 & 23', dept:'هندسة مدنية', sem:'الفصل الثامن', bg:'#a63d17', fg:'#fff', subjects:civil8},
-    {id:'24', n:'24', bg:'#2a5d8f', fg:'#fff', subjects:[]},
-    {id:'25', n:'25', bg:'#1d4d3a', fg:'#f5f0e1', subjects:[]},
-    {id:'26', n:'26', bg:'#efe3c8', fg:'#6b3f1d', subjects:[]},
-    {id:'27', n:'27', bg:'#24292f', fg:'#e6edf3', subjects:[]},
-    {id:'28', n:'28', bg:'#e3f1f4', fg:'#1b6f8a', subjects:[]}
+    {id:'22-23', n:'22 & 23', dept:'هندسة مدنية', sem:'الفصل الثامن', bg:'#a63d17', fg:'#fff', subjects:civil8, rep:{name:'', phone:''}},
+    {id:'24', n:'24', bg:'#2a5d8f', fg:'#fff', subjects:[], rep:{name:'', phone:''}},
+    {id:'25', n:'25', bg:'#1d4d3a', fg:'#f5f0e1', subjects:[], rep:{name:'', phone:''}},
+    {id:'26', n:'26', bg:'#efe3c8', fg:'#6b3f1d', subjects:[], rep:{name:'', phone:''}},
+    {id:'27', n:'27', bg:'#24292f', fg:'#e6edf3', subjects:[], rep:{name:'', phone:''}},
+    {id:'28', n:'28', bg:'#e3f1f4', fg:'#1b6f8a', subjects:[], rep:{name:'', phone:''}}
   ];
+  const repOf = b => b && b.rep && b.rep.phone ? b.rep : null;
+  const fmtPhone = p => '+' + p.replace(/^(\d{3})(\d{2})(\d{3})(\d+)$/, '$1 $2 $3 $4');
 
-  const uploadForm = ''; // رابط Google Form للرفع
 
   // فولدرات كل مادة: [المفتاح، الاسم، الوصف، اللون]
   const FOLDERS = [
@@ -303,6 +315,15 @@ footer p{margin:0}
   };
   const crumb = list => list.map(([t, h]) => h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`).join('<span aria-hidden="true">‹</span>');
 
+  // كارت مندوب الدفعة
+  const repCard = b => {
+    const r = repOf(b);
+    return r
+      ? `<div class="rep"><span class="ico" aria-hidden="true">👤</span><div><b>مندوب الدفعة: ${esc(r.name || 'المندوب')}</b><small>للملفات والاستفسارات الخاصة بالدفعة</small></div>
+         <a href="https://wa.me/${esc(r.phone)}" target="_blank" rel="noopener">واتساب <bdi dir="ltr">${esc(fmtPhone(r.phone))}</bdi></a></div>`
+      : `<div class="rep off"><span class="ico" aria-hidden="true">👤</span><div><b>مندوب الدفعة: قريبًا</b><small>لحد ما يتحدد، ابعت ملفاتك من «ارفع ملف» وهتوصل لإدارة الموقع.</small></div></div>`;
+  };
+
   // ---------- الصفحات ----------
   const views = {
     batches: () => layout('اختار دفعتك', crumb([['الرئيسية', '#home'], ['الدفعات']]), `
@@ -319,6 +340,7 @@ footer p{margin:0}
       crumb([['الرئيسية', '#home'], ['الدفعات', '#batches'], ['الدفعة ' + b.n]]), `
       <h2 class="sec">${b.sem ? 'مواد ' + esc(b.sem) : 'المواد'}</h2>
       <div class="bar"><span class="chip">▦ ${b.subjects.length} مواد</span><span class="hint">اضغط على المادة عشان تفتح الامتحانات والملخصات والمحاضرات</span></div>
+      ${repCard(b)}
       ${b.subjects.length ? `<div class="gal">${b.subjects.map(s => `
         <a class="crs" href="#s-${b.id}-${s.id}">
           ${cover(s.name, s.bg, s.fg, s.art)}
@@ -366,13 +388,28 @@ footer p{margin:0}
     },
 
     upload: () => layout('عايز ترفع ملف؟', crumb([['الرئيسية', '#home'], ['ارفع ملف']]), `
-      <h2 class="sec">3 خطوات بس</h2>
+      <h2 class="sec">ابعته على واتساب في 3 خطوات</h2>
       <div class="steps">
-        <div class="step"><h3>جهّز الملف</h3><p>PDF أو صور واضحة، وسمّيه باسم المادة ونوعه، مثلًا «تحليل الانشاءات 2 – امتحان».</p></div>
-        <div class="step"><h3>ارفعه من النموذج</h3><p>اختار الدفعة والمادة، وحدد هو امتحان ولا ملخص ولا محاضرة.</p></div>
-        <div class="step"><h3>بيتراجع ويظهر</h3><p>مندوب الدفعة بيراجعه وبيحطه في الفولدر الصح.</p></div>
+        <div class="step"><h3>اكتب بيانات الملف</h3><p>اختار الدفعة والمادة ونوع الملف تحت.</p></div>
+        <div class="step"><h3>ابعت على واتساب</h3><p>هتتفتح محادثة فيها رسالة جاهزة. دوس 📎 وارفق الملف، وبعدين إرسال.</p></div>
+        <div class="step"><h3>بيتراجع ويظهر</h3><p>مندوب الدفعة أو إدارة الموقع بيراجع الملف، ولو تمام بيتضاف في فولدر المادة.</p></div>
       </div>
-      <p style="margin-top:24px"><a class="btn main" ${uploadForm ? `href="${esc(uploadForm)}" target="_blank" rel="noopener"` : 'href="#upload" aria-disabled="true"'}>${uploadForm ? 'افتح نموذج الرفع ←' : 'نموذج الرفع قريبًا'}</a></p>`, 2, 1),
+      <form class="ideas" id="send" novalidate style="margin-top:22px">
+        <label class="fld" for="up-batch">الدفعة</label>
+        <select id="up-batch" name="batch">${batches.map(b => `<option value="${esc(b.id)}">${esc(b.n)}</option>`).join('')}</select>
+        <p class="note" id="up-to"></p>
+        <label class="fld" for="up-subj">المادة</label>
+        <input id="up-subj" name="subj" list="up-subjs" maxlength="80" placeholder="اكتب أو اختار اسم المادة" autocomplete="off">
+        <datalist id="up-subjs">${[...new Set(batches.flatMap(b => b.subjects.map(s => s.name)))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+        <p class="err" id="up-err" role="alert" hidden>اكتب اسم المادة الأول.</p>
+        <fieldset>
+          <legend>نوع الملف</legend>
+          <div class="kinds">${FOLDERS.map(([, t], i) => `
+            <label><input type="radio" name="kind" value="${t}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</div>
+        </fieldset>
+        <button class="btn main" type="submit">ابعت الملف على واتساب ←</button>
+        <p class="note">واتساب مش بيرفق الملف لوحده: بعد ما المحادثة تفتح، دوس 📎 واختار الملف. الأفضل PDF أو صور واضحة.</p>
+      </form>`, 2, 1),
 
     ideas: () => layout('اقتراحاتك تهمّنا', crumb([['الرئيسية', '#home'], ['اقتراحات']]), `
       <h2 class="sec">عايز الموقع يبقى أحسن؟</h2>
@@ -394,6 +431,26 @@ footer p{margin:0}
   };
 
   // نموذج الاقتراحات: بيجهّز رسالة واتساب، ومفيش حاجة بتتحفظ على الموقع
+  // نموذج الرفع: بيفتح واتساب برسالة فيها بيانات الملف، والطالب بيرفق الملف بنفسه
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'send') return;
+    e.preventDefault();
+    const f = e.target, subj = f.subj.value.trim();
+    document.getElementById('up-err').hidden = !!subj;
+    if (!subj) { f.subj.focus(); return; }
+    const b = batches.find(x => x.id === f.batch.value), to = repOf(b) || OWNER;
+    const msg = `ملف لموقع مكتبة هندسة كردفان\nالدفعة: ${b.n}\nالمادة: ${subj}\nالنوع: ${f.kind.value}\n\n(الملف مرفق 📎)`;
+    window.open(`https://wa.me/${to.phone}?text=` + encodeURIComponent(msg), '_blank', 'noopener');
+  });
+  // بيوضح الملف هيروح لمين حسب الدفعة المختارة
+  const showTo = () => {
+    const sel = document.getElementById('up-batch'), out = document.getElementById('up-to');
+    if (!sel || !out) return;
+    const r = repOf(batches.find(x => x.id === sel.value));
+    out.textContent = r ? `الملف هيوصل لمندوب الدفعة: ${r.name || 'المندوب'}` : 'الدفعة دي مالهاش مندوب لسه، فالملف هيوصل لإدارة الموقع.';
+  };
+  document.addEventListener('change', e => { if (e.target.id === 'up-batch') showTo(); });
+  addEventListener('hashchange', () => setTimeout(showTo));
   document.addEventListener('submit', e => {
     if (e.target.id !== 'ideas') return;
     e.preventDefault();
@@ -481,7 +538,7 @@ footer p{margin:0}
   home.addEventListener('mouseenter', () => clearInterval(timer));
   home.addEventListener('mouseleave', play);
 
-  route();
+  route(); showTo();
   show(0); play();
 }
 </script>
