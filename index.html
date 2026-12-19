@@ -124,6 +124,25 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .step h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--chip);margin-inline-end:10px;font:600 15px "IBM Plex Sans Arabic",sans-serif}
 .step p{color:var(--soft);margin:6px 0 0}
 
+/* اقتراحات */
+.lead{color:var(--soft);margin:0 0 18px;max-width:60ch}
+.ideas{display:grid;gap:10px;max-width:560px}
+.ideas fieldset{border:0;padding:0;margin:0 0 6px}
+.ideas legend,.ideas .fld{font-weight:600;margin-bottom:8px}
+.ideas .fld small{color:var(--soft);font-weight:400}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.kinds label{position:relative}
+.kinds input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.kinds span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.kinds input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.kinds input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.ideas textarea,.ideas select{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit}
+.ideas select{min-height:48px}
+.ideas textarea:focus,.ideas select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.ideas .btn{justify-self:start;margin-top:8px;border:0;cursor:pointer;font:inherit;font-weight:600}
+.ideas .err{color:#c0392b;margin:0}
+.ideas .note{color:var(--soft);font-size:14px;margin:4px 0 0}
+
 footer{border-top:1px solid var(--line);padding-block:26px;color:var(--soft);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer p{margin:0}
@@ -146,6 +165,7 @@ footer p{margin:0}
       <a href="#home" data-v="home">الرئيسية</a>
       <a href="#batches" data-v="batches">الدفعات</a>
       <a href="#upload" data-v="upload">ارفع ملف</a>
+      <a href="#ideas" data-v="ideas">اقتراحات</a>
     </nav>
   </div>
 </header>
@@ -182,6 +202,7 @@ footer p{margin:0}
 <footer>
   <div class="wrap">
     <p>مكتبة هندسة كردفان – من طلاب الكلية ولأجلهم</p>
+    <p class="contact"><a href="#ideas">عندك اقتراح؟ ابعته هنا</a></p>
     <p class="contact">للاستفسار والتواصل: <a href="https://wa.me/201014135882" target="_blank" rel="noopener">واتساب <bdi dir="ltr">+20 101 413 5882</bdi></a></p>
     <p>جامعة كردفان · كلية الهندسة · خور طقت</p>
   </div>
@@ -344,8 +365,37 @@ footer p{margin:0}
         <div class="step"><h3>ارفعه من النموذج</h3><p>اختار الدفعة والمادة، وحدد هو امتحان ولا ملخص ولا محاضرة.</p></div>
         <div class="step"><h3>بيتراجع ويظهر</h3><p>مندوب الدفعة بيراجعه وبيحطه في الفولدر الصح.</p></div>
       </div>
-      <p style="margin-top:24px"><a class="btn main" ${uploadForm ? `href="${esc(uploadForm)}" target="_blank" rel="noopener"` : 'href="#upload" aria-disabled="true"'}>${uploadForm ? 'افتح نموذج الرفع ←' : 'نموذج الرفع قريبًا'}</a></p>`, 2, 1)
+      <p style="margin-top:24px"><a class="btn main" ${uploadForm ? `href="${esc(uploadForm)}" target="_blank" rel="noopener"` : 'href="#upload" aria-disabled="true"'}>${uploadForm ? 'افتح نموذج الرفع ←' : 'نموذج الرفع قريبًا'}</a></p>`, 2, 1),
+
+    ideas: () => layout('اقتراحاتك تهمّنا', crumb([['الرئيسية', '#home'], ['اقتراحات']]), `
+      <h2 class="sec">عايز الموقع يبقى أحسن؟</h2>
+      <p class="lead">اكتب فكرتك أو المشكلة اللي قابلتك، ودوس «ابعت على واتساب». الرسالة هتتفتح جاهزة في واتساب، وإنت تدوس إرسال.</p>
+      <form class="ideas" id="ideas" novalidate>
+        <fieldset>
+          <legend>نوع الرسالة</legend>
+          <div class="kinds">${['اقتراح لتطوير الموقع', 'مادة أو ملف ناقص', 'غلطة أو مشكلة في الموقع'].map((k, i) => `
+            <label><input type="radio" name="kind" value="${k}"${i ? '' : ' checked'}><span>${k}</span></label>`).join('')}</div>
+        </fieldset>
+        <label class="fld" for="idea-text">اقتراحك</label>
+        <textarea id="idea-text" name="text" rows="5" maxlength="1000" placeholder="مثلًا: ضيفوا امتحانات تحليل الانشاءات 2 للسنين اللي فاتت" required></textarea>
+        <p class="err" id="idea-err" role="alert" hidden>اكتب اقتراحك الأول.</p>
+        <label class="fld" for="idea-batch">دفعتك <small>(اختياري)</small></label>
+        <select id="idea-batch" name="batch"><option value="">—</option>${batches.map(b => `<option>${esc(b.n)}</option>`).join('')}</select>
+        <button class="btn main" type="submit">ابعت على واتساب ←</button>
+        <p class="note">رسالتك بتوصل لرقم <bdi dir="ltr">+20 101 413 5882</bdi> بس، ومش بتتنشر في الموقع.</p>
+      </form>`, 0, 1)
   };
+
+  // نموذج الاقتراحات: بيجهّز رسالة واتساب، ومفيش حاجة بتتحفظ على الموقع
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'ideas') return;
+    e.preventDefault();
+    const f = e.target, text = f.text.value.trim();
+    document.getElementById('idea-err').hidden = !!text;
+    if (!text) { f.text.focus(); return; }
+    const msg = `اقتراح لموقع مكتبة هندسة كردفان\nالنوع: ${f.kind.value}${f.batch.value ? `\nالدفعة: ${f.batch.value}` : ''}\n\n${text}`;
+    window.open('https://wa.me/201014135882?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  });
 
   // ---------- التنقل ----------
   const home = document.getElementById('v-home');
@@ -356,6 +406,7 @@ footer p{margin:0}
     let html = null, nav = 'batches';
     if (h === 'batches') html = views.batches();
     else if (h === 'upload') { html = views.upload(); nav = 'upload'; }
+    else if (h === 'ideas') { html = views.ideas(); nav = 'ideas'; }
     else if (h.startsWith('b-')) { const b = batches.find(x => 'b-' + x.id === h); if (b) html = views.batch(b); }
     else if (h.startsWith('f-')) {
       for (const b of batches) for (const s of b.subjects) for (const [k] of FOLDERS)
