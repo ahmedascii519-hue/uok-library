@@ -498,6 +498,28 @@ footer p{margin:0}
   };
   addEventListener('hashchange', route);
 
+  // ---------- عدّاد الزوار (GoatCounter – بدون كوكيز) ----------
+  // اللوحة: https://uok-library.goatcounter.com
+  // كل صفحة جوه الموقع بتتسجّل باسمها (#home، #b-24، #s-22-23-pm …)، وكل «افتح» أو «تحميل» بيتسجّل كحدث.
+  const gc = o => { try { window.goatcounter?.count?.(o); } catch (_) {} };
+  const gcPage = () => gc({path: '/' + (location.hash.slice(1) || 'home'), title: document.title});
+  addEventListener('hashchange', () => setTimeout(gcPage, 50));
+  page.addEventListener('click', e => {
+    const a = e.target.closest('a[href$=".pdf"]');
+    if (!a) return;
+    const file = a.getAttribute('href').split('/').pop();
+    gc({path: (a.classList.contains('dl') ? 'تحميل/' : 'فتح/') + file, title: a.getAttribute('download') || file, event: true});
+  });
+  if (location.protocol === 'https:' && !window.claude) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = 'https://uok-library.goatcounter.com/count';
+    s.dataset.goatcounterSettings = '{"no_onload": true}';
+    s.onload = gcPage;
+    document.head.appendChild(s);
+  }
+
   // ---------- تحميل الملفات ----------
   // على GitHub Pages «تحميل» رابط عادي بينزّل الملف على طول.
   // جوه صفحة Claude بس، الروابط العادية مابتنزّلش، فبنحوّل التحميل لنظام downloads بتاع Claude.
