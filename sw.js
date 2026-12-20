@@ -3,7 +3,7 @@
 // - ملفات PDF: أي ملف اتفتح مرة بيتحفظ على الموبايل ويفتح بعد كده من غير نت.
 // - الصور والأيقونات والخطوط: بتتحفظ وبتتحدّث في الخلفية.
 // لما تغيّر الملف ده، زوّد رقم VERSION.
-const VERSION = 'v1';
+const VERSION = 'v2';   // v2: أيقونة صورة الدفعة 23
 const SHELL = 'shell-' + VERSION;
 const FILES = 'files-v1';           // ملفات PDF (مابنمسحهاش مع كل إصدار)
 const STATIC = 'static-' + VERSION;
