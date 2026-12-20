@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مكتبة هندسة كردفان</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#a63d17">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مكتبة الهندسة">
 <meta name="claude:search" content="موقع ملفات دراسة كلية الهندسة. أول ما تفتحه بتلاقي كلام تحفيزي فوق صور بتتبدل لوحدها، وبعدين تختار دفعتك، ثم المادة، وجوه كل مادة فولدرات امتحانات وملخصات ومحاضرات. ستايل قريب من صفحات نوشن بكروت عليها أغلفة مرسومة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,6 +47,11 @@ nav{display:flex;gap:2px;flex-wrap:wrap}
 nav a{text-decoration:none;padding:10px 14px;border-radius:8px;min-height:44px;display:flex;align-items:center}
 nav a:hover,nav a[aria-current=page]{background:var(--chip)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.install{display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border:0;border-radius:8px;background:var(--earth);color:#fff;font:600 15px "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:pointer}
+.install:hover{filter:brightness(1.1)}
+.ios-tip{position:fixed;inset-inline:12px;bottom:84px;z-index:30;max-width:420px;margin-inline:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:15px}
+.ios-tip b{color:var(--earth)}
+.ios-tip button{float:left;border:0;background:var(--chip);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
 
 /* home hero */
 .hero{position:relative;min-height:min(calc(100vh - 56px),780px);background:#1f1510;overflow:hidden;color:#fff;display:flex;align-items:center}
@@ -181,9 +193,15 @@ footer p{margin:0}
       <a href="#batches" data-v="batches">الدفعات</a>
       <a href="#upload" data-v="upload">ارفع ملف</a>
       <a href="#ideas" data-v="ideas">اقتراحات</a>
+      <button type="button" class="install" id="install" hidden>⬇ ثبّت التطبيق</button>
     </nav>
   </div>
 </header>
+<div class="ios-tip" id="ios-tip" role="dialog" aria-label="تثبيت التطبيق على الآيفون" hidden>
+  <button type="button" id="ios-close" aria-label="قفل">✕</button>
+  <b>ثبّت المكتبة على الآيفون:</b><br>
+  من Safari اضغط زرار المشاركة <span aria-hidden="true">⎋↑</span> تحت، وبعدين «إضافة إلى الشاشة الرئيسية».
+</div>
 
 <main>
   <!-- 1) الرئيسية: الكلام الإيجابي فوق الصور -->
@@ -580,6 +598,35 @@ footer p{margin:0}
 
   route(); showTo();
   show(0); play();
+
+  // ---------- تثبيت الموقع كتطبيق (PWA) ----------
+  // أندرويد/كروم: المتصفح بيبعت beforeinstallprompt فنظهر زرار «ثبّت التطبيق».
+  // آيفون: مفيش زرار تثبيت من المتصفح، فبنظهر تلميح «إضافة إلى الشاشة الرئيسية».
+  const installBtn = document.getElementById('install');
+  const iosTip = document.getElementById('ios-tip');
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let deferred = null;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !window.claude)
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferred = e;
+    if (!standalone) installBtn.hidden = false;
+  });
+  installBtn.addEventListener('click', async () => {
+    if (deferred) {
+      deferred.prompt();
+      const {outcome} = await deferred.userChoice;
+      gc({path: 'تثبيت/' + outcome, title: 'تثبيت التطبيق', event: true});
+      deferred = null; installBtn.hidden = true;
+    } else if (isIos) { iosTip.hidden = false; }
+  });
+  addEventListener('appinstalled', () => { installBtn.hidden = true; });
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIos && !standalone) {
+    installBtn.hidden = false;
+    if (!localStorage.getItem('iosTipSeen')) { iosTip.hidden = false; localStorage.setItem('iosTipSeen', '1'); }
+  }
+  document.getElementById('ios-close').addEventListener('click', () => { iosTip.hidden = true; });
 }
 </script>
 </body>
