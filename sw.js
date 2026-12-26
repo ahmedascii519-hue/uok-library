@@ -3,15 +3,16 @@
 // - ملفات PDF: أي ملف اتفتح مرة بيتحفظ على الموبايل ويفتح بعد كده من غير نت.
 // - الصور والأيقونات والخطوط: بتتحفظ وبتتحدّث في الخلفية.
 // لما تغيّر الملف ده، زوّد رقم VERSION.
-const VERSION = 'v2';   // v2: أيقونة صورة الدفعة 23
+const VERSION = 'v3';   // v3: التثبيت مابيفشلش لو صورة ماحمّلتش على نت ضعيف
 const SHELL = 'shell-' + VERSION;
 const FILES = 'files-v1';           // ملفات PDF (مابنمسحهاش مع كل إصدار)
 const STATIC = 'static-' + VERSION;
-const PRECACHE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/apple-touch-icon.png', 'img/batch23.jpg', 'img/campus.jpg', 'img/courtyard.jpg'];
+const CORE = ['./', 'index.html'];      // لازم تتحفظ
+const EXTRA = ['manifest.webmanifest', 'icons/icon-192.png', 'img/batch23.jpg'];   // لو واحدة فشلت نكمّل عادي
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)
+    .then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -46,7 +47,7 @@ async function pdfCacheFirst(req) {
 
 async function staleWhileRevalidate(req) {
   const c = await caches.open(STATIC);
-  const hit = await c.match(req);
+  const hit = (await c.match(req)) || (await caches.match(req));
   const net = fetch(req).then(res => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }).catch(() => hit);
   return hit || net;
 }

@@ -12,10 +12,28 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مكتبة الهندسة">
 <meta name="claude:search" content="موقع ملفات دراسة كلية الهندسة. أول ما تفتحه بتلاقي كلام تحفيزي فوق صور بتتبدل لوحدها، وبعدين تختار دفعتك، ثم المادة، وجوه كل مادة فولدرات امتحانات وملخصات ومحاضرات. ستايل قريب من صفحات نوشن بكروت عليها أغلفة مرسومة.">
+<script>
+// لازم يتسجّل بدري: لو المتصفح بعت إشارة التثبيت قبل ما باقي الصفحة يحمّل مانضيّعهاش
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.installEvt = e; window.dispatchEvent(new Event('installready')); });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* ألوان عادية للمتصفحات القديمة، وlight-dark للي بيدعمها */
+:root{color-scheme:light;
+--bg:#ffffff;
+--ink:#37352f;
+--soft:#787774;
+--line:#e9e9e7;
+--card:#ffffff;
+--chip:#f1f1ef;
+--blue:#2f6fab;
+--warm:#f8ecea;
+--cool:#e7f1fb;
+--earth:#a63d17;
+--sun:#f5b400}
+@supports(color:light-dark(#fff,#000)){
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#191919);
 --ink:light-dark(#37352f,#e6e3dd);
@@ -25,10 +43,9 @@
 --chip:light-dark(#f1f1ef,#2c2c2b);
 --blue:light-dark(#2f6fab,#7fb2e5);
 --warm:light-dark(#f8ecea,#3a2826);
---cool:light-dark(#e7f1fb,#1f2c3a);
---earth:#a63d17;
---sun:#f5b400}
+--cool:light-dark(#e7f1fb,#1f2c3a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
@@ -39,7 +56,7 @@ img{max-width:100%;display:block}
 [hidden]{display:none!important}
 
 /* header */
-header{position:sticky;top:0;z-index:10;background:light-dark(rgba(255,255,255,.92),rgba(25,25,25,.92));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:10;background:var(--bg);background:light-dark(rgba(255,255,255,.92),rgba(25,25,25,.92));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font:800 17px Cairo,sans-serif;text-decoration:none}
 .logo span{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:var(--earth);color:var(--sun);font-size:19px}
@@ -49,13 +66,17 @@ nav a:hover,nav a[aria-current=page]{background:var(--chip)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .install{display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border:0;border-radius:8px;background:var(--earth);color:#fff;font:600 15px "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:pointer}
 .install:hover{filter:brightness(1.1)}
-.ios-tip{position:fixed;inset-inline:12px;bottom:84px;z-index:30;max-width:420px;margin-inline:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:15px}
-.ios-tip b{color:var(--earth)}
-.ios-tip button{float:left;border:0;background:var(--chip);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
+.tip{position:fixed;left:12px;right:12px;bottom:84px;z-index:30;max-width:420px;max-height:70vh;overflow:auto;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:15px}
+.tip b{color:var(--earth)}
+.tip ol{margin:8px 0;padding-inline-start:22px}
+.tip p{margin:8px 0 0}
+.tip .x{float:left;min-width:44px;min-height:44px;border:0;background:var(--chip);color:var(--ink);border-radius:8px;cursor:pointer;font:inherit}
+.tip .go,.tip .copy{display:inline-flex;align-items:center;min-height:44px;margin:8px 0 0 8px;padding:0 16px;border:0;border-radius:8px;background:var(--earth);color:#fff;text-decoration:none;font:inherit;font-weight:600;cursor:pointer}
+.tip .copy{background:var(--chip);color:var(--ink)}
 
 /* home hero */
 .hero{position:relative;min-height:min(calc(100vh - 56px),780px);background:#1f1510;overflow:hidden;color:#fff;display:flex;align-items:center}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.slide{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity 1.2s ease}
 .slide.on{opacity:1}
 .slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.05);transition:transform 7s linear}
 .slide.on img{transform:scale(1)}
@@ -197,10 +218,9 @@ footer p{margin:0}
     </nav>
   </div>
 </header>
-<div class="ios-tip" id="ios-tip" role="dialog" aria-label="تثبيت التطبيق على الآيفون" hidden>
-  <button type="button" id="ios-close" aria-label="قفل">✕</button>
-  <b>ثبّت المكتبة على الآيفون:</b><br>
-  من Safari اضغط زرار المشاركة <span aria-hidden="true">⎋↑</span> تحت، وبعدين «إضافة إلى الشاشة الرئيسية».
+<div class="tip" id="tip" role="dialog" aria-label="طريقة تثبيت التطبيق" hidden>
+  <button type="button" class="x" id="tip-close" aria-label="قفل">✕</button>
+  <div id="tip-body"></div>
 </div>
 
 <main>
@@ -535,7 +555,7 @@ footer p{margin:0}
   // ---------- عدّاد الزوار (GoatCounter – بدون كوكيز) ----------
   // اللوحة: https://uok-library.goatcounter.com
   // كل صفحة جوه الموقع بتتسجّل باسمها (#home، #b-24، #s-22-23-pm …)، وكل «افتح» أو «تحميل» بيتسجّل كحدث.
-  const gc = o => { try { window.goatcounter?.count?.(o); } catch (_) {} };
+  const gc = o => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count(o); } catch (_) {} };
   const gcPage = () => gc({path: '/' + (location.hash.slice(1) || 'home'), title: document.title});
   addEventListener('hashchange', () => setTimeout(gcPage, 50));
   page.addEventListener('click', e => {
@@ -557,7 +577,7 @@ footer p{margin:0}
   // ---------- تحميل الملفات ----------
   // على GitHub Pages «تحميل» رابط عادي بينزّل الملف على طول.
   // جوه صفحة Claude بس، الروابط العادية مابتنزّلش، فبنحوّل التحميل لنظام downloads بتاع Claude.
-  if (window.claude?.use) {
+  if (window.claude && window.claude.use) {
     let dlApi;
     page.addEventListener('click', async e => {
       const a = e.target.closest('a.dl');
@@ -566,13 +586,13 @@ footer p{margin:0}
       const old = a.textContent;
       a.textContent = 'جاري التحميل…';
       try {
-        const dl = await (dlApi ??= window.claude.use('downloads').catch(() => null));
+        const dl = await (dlApi = dlApi || window.claude.use('downloads').catch(() => null));
         if (!dl) throw {code: 'unavailable'};
         const blob = await fetch(a.getAttribute('href')).then(r => { if (!r.ok) throw 0; return r.blob(); });
         await dl.save({filename: a.getAttribute('download'), data: blob});
         a.textContent = 'اتحمّل ✓';
       } catch (err) {
-        a.textContent = err?.code === 'declined' ? old : 'ماتحمّلش، جرّب «افتح»';
+        a.textContent = err && err.code === 'declined' ? old : 'ماتحمّلش، جرّب «افتح»';
       }
       setTimeout(() => { if (a.isConnected) a.textContent = old; }, 4000);
     });
@@ -608,33 +628,63 @@ footer p{margin:0}
   show(0); play();
 
   // ---------- تثبيت الموقع كتطبيق (PWA) ----------
-  // أندرويد/كروم: المتصفح بيبعت beforeinstallprompt فنظهر زرار «ثبّت التطبيق».
-  // آيفون: مفيش زرار تثبيت من المتصفح، فبنظهر تلميح «إضافة إلى الشاشة الرئيسية».
+  // الزرار ظاهر دايمًا على الموبايل. لو المتصفح بيدعم التثبيت المباشر بنفتح نافذته،
+  // ولو لأ (آيفون، فايرفوكس، متصفح جوه فيسبوك…) بنعرض الخطوات المناسبة للمتصفح ده.
   const installBtn = document.getElementById('install');
-  const iosTip = document.getElementById('ios-tip');
+  const tip = document.getElementById('tip'), tipBody = document.getElementById('tip-body');
+  const SITE = 'https://ahmedascii519-hue.github.io/uok-library/';
+  const ua = navigator.userAgent;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  let deferred = null;
+  const isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /android/i.test(ua);
+  // متصفح مفتوح جوه تطبيق تاني: مابيقدرش يثبّت خالص
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|musical_ly|Snapchat|Twitter|\bLine\//i.test(ua)
+    || (isAndroid && /; wv\)/.test(ua)) || (isIos && !/Safari\//.test(ua));
+  const steps = (title, list, extra) => `<b>${title}</b><ol>${list.map(x => `<li>${x}</li>`).join('')}</ol>${extra || ''}`;
+  const copyBtn = '<button type="button" class="copy" data-copy>انسخ الرابط</button>';
+  const chromeBtn = `<a class="go" href="intent://${SITE.slice(8)}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(SITE)};end">افتح في كروم</a>`;
+  const guide = () => {
+    if (isIos) return inApp
+      ? steps('افتح الموقع في Safari الأول', ['انسخ الرابط من الزرار اللي تحت.', 'افتح Safari والصق الرابط.', 'اضغط «ثبّت التطبيق» من هناك.'], copyBtn)
+      : steps('ثبّت المكتبة على الآيفون', ['اضغط زرار المشاركة (مربع وفيه سهم لفوق). لو مش ظاهر، هتلاقيه جوه زرار ••• .', 'انزل واختار «إضافة إلى الشاشة الرئيسية».', 'اضغط «إضافة».'], `<p>لو الاختيار مش موجود، افتح الرابط في Safari.</p>${copyBtn}`);
+    if (isAndroid) {
+      if (inApp) return steps('المتصفح ده مابيثبّتش تطبيقات', ['اضغط «افتح في كروم».', 'من كروم اضغط «ثبّت التطبيق».'], chromeBtn + copyBtn);
+      const old = '<p>لو ثبّته قبل كده، هتلاقيه باسم «مكتبة الهندسة» وسط تطبيقاتك.</p>';
+      if (/Firefox/i.test(ua)) return steps('التثبيت من فايرفوكس', ['افتح القائمة ⋮ .', 'اختار «تثبيت» أو «إضافة إلى الشاشة الرئيسية».'], old + chromeBtn);
+      if (/SamsungBrowser/i.test(ua)) return steps('التثبيت من متصفح سامسونج', ['افتح القائمة ☰ تحت.', 'اختار «إضافة الصفحة إلى» وبعدها «الشاشة الرئيسية».'], old + chromeBtn);
+      if (/OPR|Opera|MiuiBrowser|UCBrowser|HuaweiBrowser|EdgA/i.test(ua)) return steps('الأسهل تثبّته من كروم', ['اضغط «افتح في كروم».', 'من كروم اضغط «ثبّت التطبيق».'], `<p>أو من قائمة المتصفح ده اختار «إضافة إلى الشاشة الرئيسية».</p>${old}${chromeBtn}${copyBtn}`);
+      return steps('ثبّت المكتبة من كروم', ['افتح القائمة ⋮ فوق.', 'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'اضغط «تثبيت».'], old);
+    }
+    return steps('ثبّت المكتبة', ['افتح الموقع من كروم أو Edge.', 'اضغط علامة التثبيت اللي في شريط العنوان.'], copyBtn);
+  };
+  const showGuide = () => { tipBody.innerHTML = guide(); tip.hidden = false; };
+  const canInstall = () => { if (!standalone) installBtn.hidden = false; };
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !window.claude)
     navigator.serviceWorker.register('sw.js').catch(() => {});
-  addEventListener('beforeinstallprompt', e => {
-    e.preventDefault(); deferred = e;
-    if (!standalone) installBtn.hidden = false;
-  });
+  addEventListener('installready', canInstall);
+  if (window.installEvt || isIos || isAndroid) canInstall();
   installBtn.addEventListener('click', async () => {
-    if (deferred) {
-      deferred.prompt();
-      const {outcome} = await deferred.userChoice;
-      gc({path: 'تثبيت/' + outcome, title: 'تثبيت التطبيق', event: true});
-      deferred = null; installBtn.hidden = true;
-    } else if (isIos) { iosTip.hidden = false; }
+    const evt = window.installEvt;
+    if (!evt) { showGuide(); gc({path: 'تثبيت/خطوات', title: 'خطوات التثبيت', event: true}); return; }
+    window.installEvt = null;      // الإشارة بتتستخدم مرة واحدة، والزرار بيفضل ظاهر لو الطالب رفض
+    try {
+      evt.prompt();
+      const choice = await evt.userChoice;
+      gc({path: 'تثبيت/' + choice.outcome, title: 'تثبيت التطبيق', event: true});
+    } catch (_) { showGuide(); }
   });
-  addEventListener('appinstalled', () => { installBtn.hidden = true; });
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  addEventListener('appinstalled', () => { installBtn.hidden = true; tip.hidden = true; });
+  document.getElementById('tip-close').addEventListener('click', () => { tip.hidden = true; });
+  tipBody.addEventListener('click', async e => {
+    const c = e.target.closest('[data-copy]');
+    if (!c) return;
+    try { await navigator.clipboard.writeText(SITE); c.textContent = 'اتنسخ ✓'; }
+    catch (_) { window.prompt('انسخ الرابط ده:', SITE); }
+  });
   if (isIos && !standalone) {
-    installBtn.hidden = false;
-    if (!localStorage.getItem('iosTipSeen')) { iosTip.hidden = false; localStorage.setItem('iosTipSeen', '1'); }
+    try { if (!localStorage.getItem('iosTipSeen')) { localStorage.setItem('iosTipSeen', '1'); showGuide(); } } catch (_) {}
   }
-  document.getElementById('ios-close').addEventListener('click', () => { iosTip.hidden = true; });
 }
 </script>
 </body>
