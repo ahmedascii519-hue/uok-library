@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مكتبة الهندسة">
-<meta name="claude:search" content="موقع ملفات دراسة كلية الهندسة. أول ما تفتحه بتلاقي كلام تحفيزي فوق صور بتتبدل لوحدها، وبعدين تختار دفعتك، ثم المادة، وجوه كل مادة فولدرات امتحانات وملخصات ومحاضرات. ستايل قريب من صفحات نوشن بكروت عليها أغلفة مرسومة.">
+<meta name="claude:search" content="موقع ملفات دراسة كلية الهندسة. أول ما تفتحه بتلاقي كلام تحفيزي فوق صور بتتبدل لوحدها، وبعدين تختار السمستر، ثم المادة، وجوه كل مادة فولدرات امتحانات وملخصات ومحاضرات. ستايل قريب من صفحات نوشن بكروت عليها أغلفة مرسومة.">
 <script>
 // لازم يتسجّل بدري: لو المتصفح بعت إشارة التثبيت قبل ما باقي الصفحة يحمّل مانضيّعهاش
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.installEvt = e; window.dispatchEvent(new Event('installready')); });
@@ -115,6 +115,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:6px 14px;font-size:15px}
 .hint{font-size:14px;color:var(--soft)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.gal.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+@media(min-width:641px){.gal.two{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 .crs{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;box-shadow:0 1px 2px rgba(15,15,15,.06);transition:box-shadow .2s,transform .2s}
 .crs:hover{box-shadow:0 6px 18px rgba(15,15,15,.12);transform:translateY(-2px)}
 .crs svg{display:block;width:100%;height:auto;aspect-ratio:300/170}
@@ -157,7 +159,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .step h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--chip);margin-inline-end:10px;font:600 15px "IBM Plex Sans Arabic",sans-serif}
 .step p{color:var(--soft);margin:6px 0 0}
 
-/* مندوب الدفعة */
+/* مندوب السمستر */
 .rep{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-inline-start:4px solid #1f8f4e;border-radius:10px;padding:12px 14px;margin:0 0 18px;background:#fff}
 .rep.off{border-inline-start-color:var(--line);background:var(--chip)}
 .rep .ico{font-size:22px}
@@ -211,7 +213,7 @@ footer p{margin:0}
     <a class="logo" href="#home"><span>ه</span>مكتبة هندسة كردفان</a>
     <nav aria-label="القائمة">
       <a href="#home" data-v="home">الرئيسية</a>
-      <a href="#batches" data-v="batches">الدفعات</a>
+      <a href="#semesters" data-v="semesters">السمسترات</a>
       <a href="#upload" data-v="upload">ارفع ملف</a>
       <a href="#ideas" data-v="ideas">اقتراحات</a>
       <button type="button" class="install" id="install" hidden>⬇ ثبّت التطبيق</button>
@@ -234,7 +236,7 @@ footer p{margin:0}
       <blockquote class="quote" id="quote">«خطوات صغيرة كل يوم، بتوصلك لإنجازات كبيرة بكرة.»</blockquote>
       <span class="who" id="who"></span>
       <div class="cta">
-        <a class="btn main" href="#batches">اختار دفعتك ←</a>
+        <a class="btn main" href="#semesters">اختار السمستر ←</a>
         <a class="btn ghost" href="#upload">ارفع ملف</a>
       </div>
       <div class="ctl">
@@ -246,7 +248,7 @@ footer p{margin:0}
     </div>
   </section>
 
-  <!-- 2) الدفعات / 3) المواد / 4) المادة / ارفع ملف -->
+  <!-- 2) السمسترات / 3) المواد / 4) المادة / ارفع ملف -->
   <section id="v-page" class="page" hidden>
     <div class="wrap" id="page"></div>
   </section>
@@ -323,22 +325,43 @@ footer p{margin:0}
         {t:'ملزمة الكبسولة – ملخص المادة + امتحان مقترح محلول', en:'Exam Capsule + Mock Exam', f:'files/san2/capsule.pdf', p:11, mb:0.7}
       ],
       lectures:''},
-    {id:'mat3',   name:'م. مواد 3',         art:'brick', bg:'#efe3c8', fg:'#6b3f1d', exams:'', notes:'', lectures:''},
+    {id:'mat3',   name:'م. مواد 3',         art:'brick', bg:'#efe3c8', fg:'#6b3f1d',
+      exams:[
+        {t:'بنك الأسئلة – 6 امتحانات محلولة (2015 – 2025)', en:'Question Bank – 6 Past Finals Solved', f:'files/mat3/question-bank.pdf', p:38, mb:2.3}
+      ],
+      notes:[
+        {t:'شرح المحاضرة 1 – نظرية المرونة والإجهادات', en:'Lecture 1 – Elasticity & Stresses', f:'files/mat3/lecture-1.pdf', p:5, mb:0.6},
+        {t:'شرح المحاضرة 2 – الاتزان والانفعالات وقانون هوك', en:'Lecture 2 – Equilibrium, Strains & Hooke', f:'files/mat3/lecture-2.pdf', p:10, mb:1.5},
+        {t:'شرح المحاضرة 3 – الإجهاد المستوي والانفعال المستوي', en:'Lecture 3 – Plane Stress & Plane Strain', f:'files/mat3/lecture-3.pdf', p:6, mb:0.9},
+        {t:'شرح المحاضرة 4 – دوال الإجهاد ودالة إيري', en:'Lecture 4 – Airy Stress Functions', f:'files/mat3/lecture-4.pdf', p:7, mb:1.0},
+        {t:'شرح المحاضرة 5 – دالة الدرجة الثالثة والكابولي', en:'Lecture 5 – Third Degree & Cantilever', f:'files/mat3/lecture-5.pdf', p:7, mb:0.9},
+        {t:'شرح المحاضرة 6 – الصفائح الرقيقة المرنة', en:'Lecture 6 – Thin Elastic Plates', f:'files/mat3/lecture-6.pdf', p:8, mb:1.1},
+        {t:'شرح المحاضرة 7 – الشروط الحدودية وأشكال الصفائح', en:'Lecture 7 – Boundary Conditions & Shapes', f:'files/mat3/lecture-7.pdf', p:7, mb:1.0},
+        {t:'شرح المحاضرة 8 – الصفائح المستطيلة والدائرية تحت الأحمال', en:'Lecture 8 – Plates Under Load', f:'files/mat3/lecture-8.pdf', p:17, mb:2.0},
+        {t:'شرح المحاضرة 9 – اختبارات المواد (من ملف دفعة 21)', en:'Lecture 9 – Mechanical Properties & Tests', f:'files/mat3/lecture-9.pdf', p:10, mb:1.0},
+        {t:'ملزمة الكبسولة – ملخص المادة + امتحان مقترح محلول', en:'Exam Capsule + Mock Exam', f:'files/mat3/capsule.pdf', p:14, mb:0.8}
+      ],
+      lectures:''},
     {id:'maint',  name:'صيانة وتأهيل منشآت', art:'fix',   bg:'#5b3a29', fg:'#fbe3c9', exams:'', notes:'', lectures:''},
     {id:'irr',    name:'ه. ري وصرف',        art:'canal', bg:'#d9ecd2', fg:'#24543a', exams:'', notes:'', lectures:''},
     {id:'comp',   name:'ت. حاسوب',          art:'pc',    bg:'#24292f', fg:'#e6edf3', exams:'', notes:'', lectures:''}
   ];
 
-  // مندوب كل دفعة: rep:{name:'الاسم', phone:'249912345678'} (الرقم بالكود الدولي من غير + ولا مسافات)
-  // لو الدفعة مالهاش مندوب لسه، الملفات بتروح على رقم صاحب الموقع
+  // مندوب كل سمستر: rep:{name:'الاسم', phone:'249912345678'} (الرقم بالكود الدولي من غير + ولا مسافات)
+  // لو السمستر مالهوش مندوب لسه، الملفات بتروح على رقم صاحب الموقع
   const OWNER = {name:'إدارة الموقع', phone:'201014135882'};
-  const batches = [
-    {id:'22-23', n:'22 & 23', dept:'هندسة مدنية', sem:'الفصل الثامن', bg:'#a63d17', fg:'#fff', subjects:civil8, rep:{name:'', phone:''}},
-    {id:'24', n:'24', bg:'#2a5d8f', fg:'#fff', subjects:[], rep:{name:'', phone:''}},
-    {id:'25', n:'25', bg:'#1d4d3a', fg:'#f5f0e1', subjects:[], rep:{name:'', phone:''}},
-    {id:'26', n:'26', bg:'#efe3c8', fg:'#6b3f1d', subjects:[], rep:{name:'', phone:''}},
-    {id:'27', n:'27', bg:'#24292f', fg:'#e6edf3', subjects:[], rep:{name:'', phone:''}},
-    {id:'28', n:'28', bg:'#e3f1f4', fg:'#1b6f8a', subjects:[], rep:{name:'', phone:''}}
+  // لإضافة مواد سمستر: اعمل قايمة زي civil8 وحطها في subjects بتاعته
+  const semesters = [
+    {id:'1', n:'1', name:'السمستر الأول', bg:'#2a5d8f', fg:'#fff', subjects:[], rep:{name:'', phone:''}},
+    {id:'2', n:'2', name:'السمستر الثاني', bg:'#1d4d3a', fg:'#f5f0e1', subjects:[], rep:{name:'', phone:''}},
+    {id:'3', n:'3', name:'السمستر الثالث', bg:'#efe3c8', fg:'#6b3f1d', subjects:[], rep:{name:'', phone:''}},
+    {id:'4', n:'4', name:'السمستر الرابع', bg:'#24292f', fg:'#e6edf3', subjects:[], rep:{name:'', phone:''}},
+    {id:'5', n:'5', name:'السمستر الخامس', bg:'#e3f1f4', fg:'#1b6f8a', subjects:[], rep:{name:'', phone:''}},
+    {id:'6', n:'6', name:'السمستر السادس', bg:'#5b3a29', fg:'#fbe3c9', subjects:[], rep:{name:'', phone:''}},
+    {id:'7', n:'7', name:'السمستر السابع', bg:'#2a5d8f', fg:'#fff', subjects:[], rep:{name:'', phone:''}},
+    {id:'8', n:'8', name:'السمستر الثامن', dept:'هندسة مدنية', bg:'#a63d17', fg:'#fff', subjects:civil8, rep:{name:'', phone:''}},
+    {id:'9', n:'9', name:'السمستر التاسع', bg:'#1d4d3a', fg:'#f5f0e1', subjects:[], rep:{name:'', phone:''}},
+    {id:'10', n:'10', name:'السمستر العاشر', bg:'#efe3c8', fg:'#6b3f1d', subjects:[], rep:{name:'', phone:''}}
   ];
   const repOf = b => b && b.rep && b.rep.phone ? b.rep : null;
   const fmtPhone = p => '+' + p.replace(/^(\d{3})(\d{2})(\d{3})(\d+)$/, '$1 $2 $3 $4');
@@ -364,7 +387,7 @@ footer p{margin:0}
     fix: (f, a) => `<path d="M60 150V78l50-26 50 26v72z" fill="none" stroke="${f}" stroke-width="4" stroke-linejoin="round"/><path d="M108 82l-8 18 10 10-8 22" stroke="${a}" stroke-width="3" fill="none"/><rect x="74" y="110" width="20" height="40" fill="${f}" opacity=".5"/><g transform="rotate(-40 220 110)"><rect x="212" y="84" width="16" height="64" rx="5" fill="${f}"/><path d="M204 84a16 16 0 1 1 32 0h-9v-8h-14v8z" fill="${f}"/></g>`,
     canal: (f, a) => `<path d="M30 92h60l30 46h60l30-46h60" stroke="${f}" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M110 122q10-6 20 0t20 0t20 0" stroke="${a}" stroke-width="4" fill="none"/><path d="M104 132q13-6 26 0t26 0t26 0" stroke="${a}" stroke-width="3" fill="none" opacity=".6"/><g fill="${f}">${[40,60,236,256].map(x=>`<path d="M${x} 92c-2-12 2-20 6-26 4 6 8 14 6 26z"/>`).join('')}</g>`,
     pc: (f, a) => `<rect x="80" y="58" width="140" height="86" rx="8" fill="none" stroke="${f}" stroke-width="4"/><path d="M130 160h40M150 144v16" stroke="${f}" stroke-width="4"/><g font-family="Consolas,monospace" font-size="13" fill="${a}" direction="ltr" text-anchor="start"><text x="92" y="84">for i = 1:n</text><text x="108" y="106" fill="${f}">M = w*L^2/8</text><text x="92" y="128" opacity=".7">end</text></g>`,
-    batch: (f, a, n) => `<text x="150" y="122" text-anchor="middle" fill="${f}" font-family="Cairo,sans-serif" font-weight="800" font-size="64" direction="ltr">${esc(n)}</text><path d="M70 140h160" stroke="${f}" stroke-width="3" opacity=".5"/>`
+    num: (f, a, n) => `<text x="150" y="122" text-anchor="middle" fill="${f}" font-family="Cairo,sans-serif" font-weight="800" font-size="64" direction="ltr">${esc(n)}</text><path d="M70 140h160" stroke="${f}" stroke-width="3" opacity=".5"/>`
   };
   const cover = (title, bg, fg, kind, extra) => `<svg viewBox="0 0 300 170" role="img" aria-label="${esc(title)}"><rect width="300" height="170" fill="${bg}"/><text x="150" y="38" text-anchor="middle" direction="rtl" fill="${fg}" font-family="Cairo,sans-serif" font-weight="800" font-size="22">${esc(title)}</text>${art[kind](fg, accent[kind] || '#f5b400', extra)}</svg>`;
 
@@ -379,30 +402,30 @@ footer p{margin:0}
   };
   const crumb = list => list.map(([t, h]) => h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`).join('<span aria-hidden="true">‹</span>');
 
-  // كارت مندوب الدفعة
+  // كارت مندوب السمستر
   const repCard = b => {
     const r = repOf(b);
     return r
-      ? `<div class="rep"><span class="ico" aria-hidden="true">👤</span><div><b>مندوب الدفعة: ${esc(r.name || 'المندوب')}</b><small>للملفات والاستفسارات الخاصة بالدفعة</small></div>
+      ? `<div class="rep"><span class="ico" aria-hidden="true">👤</span><div><b>مندوب السمستر: ${esc(r.name || 'المندوب')}</b><small>للملفات والاستفسارات الخاصة بالسمستر</small></div>
          <a href="https://wa.me/${esc(r.phone)}" target="_blank" rel="noopener">واتساب <bdi dir="ltr">${esc(fmtPhone(r.phone))}</bdi></a></div>`
-      : `<div class="rep off"><span class="ico" aria-hidden="true">👤</span><div><b>مندوب الدفعة: قريبًا</b><small>لحد ما يتحدد، ابعت ملفاتك من «ارفع ملف» وهتوصل لإدارة الموقع.</small></div></div>`;
+      : `<div class="rep off"><span class="ico" aria-hidden="true">👤</span><div><b>مندوب السمستر: قريبًا</b><small>لحد ما يتحدد، ابعت ملفاتك من «ارفع ملف» وهتوصل لإدارة الموقع.</small></div></div>`;
   };
 
   // ---------- الصفحات ----------
   const views = {
-    batches: () => layout('اختار دفعتك', crumb([['الرئيسية', '#home'], ['الدفعات']]), `
-      <h2 class="sec">الدفعات</h2>
-      <div class="bar"><span class="chip">▦ كل الدفعات</span><span class="hint">اضغط على دفعتك عشان تشوف موادها</span></div>
-      <div class="gal">${batches.map(b => `
+    semesters: () => layout('اختار السمستر', crumb([['الرئيسية', '#home'], ['السمسترات']]), `
+      <h2 class="sec">السمسترات</h2>
+      <div class="bar"><span class="chip">▦ 10 سمسترات</span><span class="hint">اضغط على السمستر عشان تشوف موادها</span></div>
+      <div class="gal two">${semesters.map(b => `
         <a class="crs${b.subjects.length ? '' : ' off'}" href="#b-${b.id}">
-          ${cover(b.subjects.length ? b.dept : 'الدفعة', b.bg, b.fg, 'batch', b.n)}
-          <span class="t"><i aria-hidden="true">▶</i>الدفعة <bdi dir="ltr">${esc(b.n)}</bdi></span>
-          <small>${b.subjects.length ? `${b.subjects.length} مواد · ${esc(b.sem)}` : 'المواد قريبًا'}</small>
+          ${cover(b.dept || 'السمستر', b.bg, b.fg, 'num', b.n)}
+          <span class="t"><i aria-hidden="true">▶</i>${esc(b.name)}</span>
+          <small>${b.subjects.length ? `${b.subjects.length} مواد` : 'المواد قريبًا'}</small>
         </a>`).join('')}</div>`, 1, 0),
 
-    batch: b => layout(`الدفعة <bdi dir="ltr">${esc(b.n)}</bdi>${b.dept ? ' – ' + esc(b.dept) : ''}`,
-      crumb([['الرئيسية', '#home'], ['الدفعات', '#batches'], ['الدفعة ' + b.n]]), `
-      <h2 class="sec">${b.sem ? 'مواد ' + esc(b.sem) : 'المواد'}</h2>
+    semester: b => layout(`${esc(b.name)}${b.dept ? ' – ' + esc(b.dept) : ''}`,
+      crumb([['الرئيسية', '#home'], ['السمسترات', '#semesters'], [b.name]]), `
+      <h2 class="sec">مواد ${esc(b.name)}</h2>
       <div class="bar"><span class="chip">▦ ${b.subjects.length} مواد</span><span class="hint">اضغط على المادة عشان تفتح الامتحانات والملخصات والمحاضرات</span></div>
       ${repCard(b)}
       ${b.subjects.length ? `<div class="gal">${b.subjects.map(s => `
@@ -410,7 +433,7 @@ footer p{margin:0}
           ${cover(s.name, s.bg, s.fg, s.art)}
           <span class="t"><i aria-hidden="true">▶</i>${esc(s.name)}</span>
           <small>امتحانات · ملخصات · محاضرات</small>
-        </a>`).join('')}</div>` : '<div class="empty">مواد الدفعة دي لسه بتتضاف. لو عندك ملفات ليها، ارفعها من «ارفع ملف».</div>'}`, 1, 0),
+        </a>`).join('')}</div>` : '<div class="empty">مواد السمستر ده لسه بتتضاف. لو عندك ملفات ليها، ارفعها من «ارفع ملف».</div>'}`, 1, 0),
 
     subject: (b, s) => {
       const f = FOLDERS.map(([k, t, d, c]) => {
@@ -418,7 +441,7 @@ footer p{margin:0}
         if (Array.isArray(v) && v.length) return [t, `${v.length} ملفات · ${d}`, `#f-${b.id}-${s.id}-${k}`, c, true];
         return [t, d, typeof v === 'string' ? v : '', c, false];
       });
-      return layout(esc(s.name), crumb([['الرئيسية', '#home'], ['الدفعات', '#batches'], ['الدفعة ' + b.n, '#b-' + b.id], [s.name]]), `
+      return layout(esc(s.name), crumb([['الرئيسية', '#home'], ['السمسترات', '#semesters'], [b.name, '#b-' + b.id], [s.name]]), `
         <div class="cover" style="background:${s.bg}">${cover(s.name, s.bg, s.fg, s.art)}</div>
         <h2 class="sec">ملفات المادة</h2>
         <div class="bar"><span class="chip">▦ 3 فولدرات</span><span class="hint">اضغط على الفولدر عشان تشوف ملفاته</span></div>
@@ -433,7 +456,7 @@ footer p{margin:0}
     folder: (b, s, k) => {
       const [, t, , c] = FOLDERS.find(x => x[0] === k);
       const list = s[k];
-      return layout(`${t} – ${esc(s.name)}`, crumb([['الرئيسية', '#home'], ['الدفعات', '#batches'], ['الدفعة ' + b.n, '#b-' + b.id], [s.name, `#s-${b.id}-${s.id}`], [t]]), `
+      return layout(`${t} – ${esc(s.name)}`, crumb([['الرئيسية', '#home'], ['السمسترات', '#semesters'], [b.name, '#b-' + b.id], [s.name, `#s-${b.id}-${s.id}`], [t]]), `
         <h2 class="sec">${t}</h2>
         <div class="bar"><span class="chip">▤ ${list.length} ملفات PDF</span><span class="hint">«افتح» بيعرض الملف، و«تحميل» بينزّله على جهازك</span></div>
         <ol class="files">${list.map((x, i) => `
@@ -454,17 +477,17 @@ footer p{margin:0}
     upload: () => layout('عايز ترفع ملف؟', crumb([['الرئيسية', '#home'], ['ارفع ملف']]), `
       <h2 class="sec">ابعته على واتساب في 3 خطوات</h2>
       <div class="steps">
-        <div class="step"><h3>اكتب بيانات الملف</h3><p>اختار الدفعة والمادة ونوع الملف تحت.</p></div>
+        <div class="step"><h3>اكتب بيانات الملف</h3><p>اختار السمستر والمادة ونوع الملف تحت.</p></div>
         <div class="step"><h3>ابعت على واتساب</h3><p>هتتفتح محادثة فيها رسالة جاهزة. دوس 📎 وارفق الملف، وبعدين إرسال.</p></div>
-        <div class="step"><h3>بيتراجع ويظهر</h3><p>مندوب الدفعة أو إدارة الموقع بيراجع الملف، ولو تمام بيتضاف في فولدر المادة.</p></div>
+        <div class="step"><h3>بيتراجع ويظهر</h3><p>مندوب السمستر أو إدارة الموقع بيراجع الملف، ولو تمام بيتضاف في فولدر المادة.</p></div>
       </div>
       <form class="ideas" id="send" novalidate style="margin-top:22px">
-        <label class="fld" for="up-batch">الدفعة</label>
-        <select id="up-batch" name="batch">${batches.map(b => `<option value="${esc(b.id)}">${esc(b.n)}</option>`).join('')}</select>
+        <label class="fld" for="up-sem">السمستر</label>
+        <select id="up-sem" name="sem">${semesters.map(b => `<option value="${esc(b.id)}"${b.subjects.length ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select>
         <p class="note" id="up-to"></p>
         <label class="fld" for="up-subj">المادة</label>
         <input id="up-subj" name="subj" list="up-subjs" maxlength="80" placeholder="اكتب أو اختار اسم المادة" autocomplete="off">
-        <datalist id="up-subjs">${[...new Set(batches.flatMap(b => b.subjects.map(s => s.name)))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+        <datalist id="up-subjs">${[...new Set(semesters.flatMap(b => b.subjects.map(s => s.name)))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
         <p class="err" id="up-err" role="alert" hidden>اكتب اسم المادة الأول.</p>
         <fieldset>
           <legend>نوع الملف</legend>
@@ -487,8 +510,8 @@ footer p{margin:0}
         <label class="fld" for="idea-text">اقتراحك</label>
         <textarea id="idea-text" name="text" rows="5" maxlength="1000" placeholder="مثلًا: ضيفوا امتحانات تحليل الانشاءات 2 للسنين اللي فاتت" required></textarea>
         <p class="err" id="idea-err" role="alert" hidden>اكتب اقتراحك الأول.</p>
-        <label class="fld" for="idea-batch">دفعتك <small>(اختياري)</small></label>
-        <select id="idea-batch" name="batch"><option value="">—</option>${batches.map(b => `<option>${esc(b.n)}</option>`).join('')}</select>
+        <label class="fld" for="idea-sem">السمستر بتاعك <small>(اختياري)</small></label>
+        <select id="idea-sem" name="sem"><option value="">—</option>${semesters.map(b => `<option>${esc(b.name)}</option>`).join('')}</select>
         <button class="btn main" type="submit">ابعت على واتساب ←</button>
         <p class="note">رسالتك بتوصل لرقم <bdi dir="ltr">+20 101 413 5882</bdi> بس، ومش بتتنشر في الموقع.</p>
       </form>`, 0, 1)
@@ -502,18 +525,18 @@ footer p{margin:0}
     const f = e.target, subj = f.subj.value.trim();
     document.getElementById('up-err').hidden = !!subj;
     if (!subj) { f.subj.focus(); return; }
-    const b = batches.find(x => x.id === f.batch.value), to = repOf(b) || OWNER;
-    const msg = `ملف لموقع مكتبة هندسة كردفان\nالدفعة: ${b.n}\nالمادة: ${subj}\nالنوع: ${f.kind.value}\n\n(الملف مرفق 📎)`;
+    const b = semesters.find(x => x.id === f.sem.value), to = repOf(b) || OWNER;
+    const msg = `ملف لموقع مكتبة هندسة كردفان\nالسمستر: ${b.name}\nالمادة: ${subj}\nالنوع: ${f.kind.value}\n\n(الملف مرفق 📎)`;
     window.open(`https://wa.me/${to.phone}?text=` + encodeURIComponent(msg), '_blank', 'noopener');
   });
-  // بيوضح الملف هيروح لمين حسب الدفعة المختارة
+  // بيوضح الملف هيروح لمين حسب السمستر المختار
   const showTo = () => {
-    const sel = document.getElementById('up-batch'), out = document.getElementById('up-to');
+    const sel = document.getElementById('up-sem'), out = document.getElementById('up-to');
     if (!sel || !out) return;
-    const r = repOf(batches.find(x => x.id === sel.value));
-    out.textContent = r ? `الملف هيوصل لمندوب الدفعة: ${r.name || 'المندوب'}` : 'الدفعة دي مالهاش مندوب لسه، فالملف هيوصل لإدارة الموقع.';
+    const r = repOf(semesters.find(x => x.id === sel.value));
+    out.textContent = r ? `الملف هيوصل لمندوب السمستر: ${r.name || 'المندوب'}` : 'السمستر ده مالهوش مندوب لسه، فالملف هيوصل لإدارة الموقع.';
   };
-  document.addEventListener('change', e => { if (e.target.id === 'up-batch') showTo(); });
+  document.addEventListener('change', e => { if (e.target.id === 'up-sem') showTo(); });
   addEventListener('hashchange', () => setTimeout(showTo));
   document.addEventListener('submit', e => {
     if (e.target.id !== 'ideas') return;
@@ -521,7 +544,7 @@ footer p{margin:0}
     const f = e.target, text = f.text.value.trim();
     document.getElementById('idea-err').hidden = !!text;
     if (!text) { f.text.focus(); return; }
-    const msg = `اقتراح لموقع مكتبة هندسة كردفان\nالنوع: ${f.kind.value}${f.batch.value ? `\nالدفعة: ${f.batch.value}` : ''}\n\n${text}`;
+    const msg = `اقتراح لموقع مكتبة هندسة كردفان\nالنوع: ${f.kind.value}${f.sem.value ? `\nالسمستر: ${f.sem.value}` : ''}\n\n${text}`;
     window.open('https://wa.me/201014135882?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   });
 
@@ -530,18 +553,21 @@ footer p{margin:0}
   const pageSec = document.getElementById('v-page');
   const page = document.getElementById('page');
   const route = () => {
-    const h = location.hash.slice(1) || 'home';
-    let html = null, nav = 'batches';
-    if (h === 'batches') html = views.batches();
+    let h = location.hash.slice(1) || 'home';
+    // الروابط القديمة أيام ما الموقع كان بالدفعات: الدفعة 22 و23 بقت السمستر الثامن
+    const now = h.replace(/^([bsf])-22-23(?=-|$)/, '$1-8').replace(/^(batches|b-2[4-8])$/, 'semesters');
+    if (now !== h) { h = now; history.replaceState(null, '', '#' + h); }
+    let html = null, nav = 'semesters';
+    if (h === 'semesters') html = views.semesters();
     else if (h === 'upload') { html = views.upload(); nav = 'upload'; }
     else if (h === 'ideas') { html = views.ideas(); nav = 'ideas'; }
-    else if (h.startsWith('b-')) { const b = batches.find(x => 'b-' + x.id === h); if (b) html = views.batch(b); }
+    else if (h.startsWith('b-')) { const b = semesters.find(x => 'b-' + x.id === h); if (b) html = views.semester(b); }
     else if (h.startsWith('f-')) {
-      for (const b of batches) for (const s of b.subjects) for (const [k] of FOLDERS)
+      for (const b of semesters) for (const s of b.subjects) for (const [k] of FOLDERS)
         if (h === `f-${b.id}-${s.id}-${k}` && Array.isArray(s[k])) html = views.folder(b, s, k);
     }
     else if (h.startsWith('s-')) {
-      for (const b of batches) { const s = b.subjects.find(x => `s-${b.id}-${x.id}` === h); if (s) { html = views.subject(b, s); break; } }
+      for (const b of semesters) { const s = b.subjects.find(x => `s-${b.id}-${x.id}` === h); if (s) { html = views.subject(b, s); break; } }
     }
     if (html === null) nav = 'home';
     home.hidden = html !== null;
@@ -554,7 +580,7 @@ footer p{margin:0}
 
   // ---------- عدّاد الزوار (GoatCounter – بدون كوكيز) ----------
   // اللوحة: https://uok-library.goatcounter.com
-  // كل صفحة جوه الموقع بتتسجّل باسمها (#home، #b-24، #s-22-23-pm …)، وكل «افتح» أو «تحميل» بيتسجّل كحدث.
+  // كل صفحة جوه الموقع بتتسجّل باسمها (#home، #b-8، #s-8-pm …)، وكل «افتح» أو «تحميل» بيتسجّل كحدث.
   const gc = o => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count(o); } catch (_) {} };
   const gcPage = () => gc({path: '/' + (location.hash.slice(1) || 'home'), title: document.title});
   addEventListener('hashchange', () => setTimeout(gcPage, 50));
