@@ -66,6 +66,8 @@ nav a:hover,nav a[aria-current=page]{background:var(--chip)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .install{display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border:0;border-radius:8px;background:var(--earth);color:#fff;font:600 15px "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:pointer}
 .install:hover{filter:brightness(1.1)}
+.bell{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:var(--chip);color:var(--ink);font:600 15px "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:pointer}
+.bell:hover{filter:brightness(.96)}.bell:disabled{opacity:.7;cursor:default}
 .tip{position:fixed;left:12px;right:12px;bottom:84px;z-index:30;max-width:420px;max-height:70vh;overflow:auto;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:15px}
 .tip b{color:var(--earth)}
 .tip ol{margin:8px 0;padding-inline-start:22px}
@@ -217,10 +219,11 @@ footer p{margin:0}
       <a href="#upload" data-v="upload">ارفع ملف</a>
       <a href="#ideas" data-v="ideas">اقتراحات</a>
       <button type="button" class="install" id="install" hidden>⬇ ثبّت التطبيق</button>
+      <button type="button" class="bell" id="bell" hidden>🔔 فعّل الإشعارات</button>
     </nav>
   </div>
 </header>
-<div class="tip" id="tip" role="dialog" aria-label="طريقة تثبيت التطبيق" hidden>
+<div class="tip" id="tip" role="dialog" aria-label="مساعدة" hidden>
   <button type="button" class="x" id="tip-close" aria-label="قفل">✕</button>
   <div id="tip-body"></div>
 </div>
@@ -350,6 +353,8 @@ footer p{margin:0}
 
   // مندوب كل سمستر: rep:{name:'الاسم', phone:'249912345678'} (الرقم بالكود الدولي من غير + ولا مسافات)
   // لو السمستر مالهوش مندوب لسه، الملفات بتروح على رقم صاحب الموقع
+  // كود الإشعارات (App ID من OneSignal). طول ما هو فاضي زرار الإشعارات مابيظهرش للطلاب. ده كود عام، لكن الـ API Key ممنوع يتكتب هنا.
+  const PUSH_APP = 'a8d77fe5-a257-422a-9f59-bb94005c4573';
   const OWNER = {name:'إدارة الموقع', phone:'201014135882'};
   // لإضافة مواد سمستر: اعمل قايمة زي civil8 وحطها في subjects بتاعته
   const semesters = [
@@ -712,6 +717,86 @@ footer p{margin:0}
   if (isIos && !standalone) {
     try { if (!localStorage.getItem('iosTipSeen')) { localStorage.setItem('iosTipSeen', '1'); showGuide(); } } catch (_) {}
   }
+
+  // ---------- الإشعارات (OneSignal) ----------
+  // ملف الإشعارات في فولدر push/ لوحده عشان مايتعارضش مع sw.js.
+  // مكتبة OneSignal مابتتحمّلش غير للي فعّل الإشعارات، عشان الموقع يفضل خفيف.
+  const bell = document.getElementById('bell');
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const pushSaved = v => { try { if (v === undefined) return localStorage.getItem('push'); localStorage.setItem('push', v); } catch (_) {} return null; };
+  const say = html => { tipBody.innerHTML = html; tip.hidden = false; };
+  const paintBell = on => { bell.dataset.on = on ? '1' : ''; bell.textContent = on ? '🔔 الإشعارات شغالة' : '🔔 فعّل الإشعارات'; };
+  let osReady = null;
+  const loadPush = () => osReady = osReady || new Promise((ok, no) => {
+    const late = setTimeout(() => no(new Error('timeout')), 40000);
+    const base = location.pathname.replace(/[^/]*$/, '');
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async os => {
+      try {
+        await os.init({
+          appId: PUSH_APP,
+          safari_web_id: 'web.onesignal.auto.2510e921-2066-4b3b-be25-8e0e09bd836c',
+          serviceWorkerPath: base.slice(1) + 'push/OneSignalSDKWorker.js',
+          serviceWorkerParam: {scope: base + 'push/'},
+          allowLocalhostAsSecureOrigin: isLocal,
+          welcomeNotification: {title: 'مكتبة هندسة كردفان', message: 'تمام، الإشعارات اشتغلت عندك. بالتوفيق يا هندسة!'}
+        });
+        clearTimeout(late); ok(os);
+      } catch (err) { clearTimeout(late); no(err); }
+    });
+    const s = document.createElement('script');
+    s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+    s.onerror = () => { clearTimeout(late); s.remove(); no(new Error('network')); };
+    document.head.appendChild(s);
+  }).catch(err => { osReady = null; window.OneSignalDeferred = undefined; throw err; });
+  const subscribe = async () => {
+    const os = await loadPush();
+    await os.User.PushSubscription.optIn();
+    if (!os.User.PushSubscription.optedIn) throw new Error('not opted in');
+    pushSaved('on'); paintBell(true);
+  };
+  const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  if ((PUSH_APP || isLocal) && !window.claude) {
+    bell.hidden = false;
+    // اللي وافق قبل كده: نكمّل الاشتراك في الهدوء لو النت كان وقع في النص
+    const granted = canPush && Notification.permission === 'granted';
+    paintBell(granted && pushSaved() === 'on');
+    if (PUSH_APP && granted && ['on', 'want'].includes(pushSaved())) setTimeout(() => subscribe().catch(() => {}), 3000);
+  }
+  bell.addEventListener('click', async () => {
+    if (bell.dataset.on) return say('<b>الإشعارات شغالة عندك ✓</b><p>هتوصلك تذكيرات الامتحانات من المكتبة.</p><button type="button" class="copy" data-push-off>وقّف الإشعارات</button>');
+    if (isIos && !standalone) return say(steps('ثبّت التطبيق الأول', ['الإشعارات على الآيفون بتشتغل من التطبيق بس (iOS 16.4 أو أحدث).', 'اضغط «ثبّت التطبيق» وامشي على الخطوات.', 'افتح المكتبة من الشاشة الرئيسية واضغط «فعّل الإشعارات».']));
+    if (!canPush) return say(`<b>المتصفح ده مابيدعمش الإشعارات</b><p>${isIos ? 'حدّث الآيفون لـ iOS 16.4 أو أحدث.' : 'افتح المكتبة من كروم وجرّب تاني.'}</p>${isAndroid ? chromeBtn : ''}`);
+    if (!PUSH_APP) return say('<b>معاينة بس</b><p>الزرار هيشتغل بعد ما نضيف كود OneSignal.</p>');
+    bell.disabled = true;
+    try {
+      // لازم الطلب يتعمل جوه الضغطة نفسها، قبل تحميل أي حاجة، وإلا الآيفون بيرفضه
+      const p = await Notification.requestPermission();
+      if (p === 'denied') return say(steps('الإشعارات مقفولة للموقع', isIos
+        ? ['افتح الإعدادات ← الإشعارات.', 'اختار «مكتبة الهندسة» وشغّلها.', 'ارجع واضغط الزرار تاني.']
+        : ['اضغط مطوّلًا على أيقونة التطبيق ← معلومات التطبيق ← الإشعارات.', 'شغّلها، أو من كروم: القفل جنب الرابط ← الأذونات ← الإشعارات.', 'ارجع واضغط الزرار تاني.']));
+      if (p !== 'granted') return;
+      pushSaved('want');
+      bell.textContent = '🔔 لحظة…';
+      await subscribe();
+      say('<b>تمام، الإشعارات اشتغلت ✓</b><p>هنفكّرك بالامتحانات. بالتوفيق!</p>');
+      gc({path: 'إشعارات/تفعيل', title: 'تفعيل الإشعارات', event: true});
+    } catch (_) {
+      say('<b>ما اكتملش التفعيل</b><p>غالبًا النت ضعيف. اضغط الزرار تاني، أو افتح التطبيق بعدين وهيكمّل لوحده.</p>');
+    } finally { bell.disabled = false; if (!bell.dataset.on) paintBell(false); }
+  });
+  tipBody.addEventListener('click', async e => {
+    const b = e.target.closest('[data-push-off]');
+    if (!b) return;
+    b.disabled = true; b.textContent = 'لحظة…';
+    try {
+      const os = await loadPush();
+      await os.User.PushSubscription.optOut();
+      pushSaved('off'); paintBell(false);
+      say('<b>الإشعارات وقفت</b><p>تقدر ترجّعها من نفس الزرار في أي وقت.</p>');
+      gc({path: 'إشعارات/إيقاف', title: 'إيقاف الإشعارات', event: true});
+    } catch (_) { b.disabled = false; b.textContent = 'ماوقفتش، جرّب تاني'; }
+  });
 }
 </script>
 </body>
