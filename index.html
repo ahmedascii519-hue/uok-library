@@ -728,7 +728,6 @@ footer p{margin:0}
   const paintBell = on => { bell.dataset.on = on ? '1' : ''; bell.textContent = on ? '🔔 الإشعارات شغالة' : '🔔 فعّل الإشعارات'; };
   let osReady = null;
   const loadPush = () => osReady = osReady || new Promise((ok, no) => {
-    const late = setTimeout(() => no(new Error('timeout')), 40000);
     const base = location.pathname.replace(/[^/]*$/, '');
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async os => {
@@ -741,27 +740,44 @@ footer p{margin:0}
           allowLocalhostAsSecureOrigin: isLocal,
           welcomeNotification: {title: 'مكتبة هندسة كردفان', message: 'تمام، الإشعارات اشتغلت عندك. بالتوفيق يا هندسة!'}
         });
-        clearTimeout(late); ok(os);
-      } catch (err) { clearTimeout(late); no(err); }
+        ok(os);
+      } catch (err) { no(err); }
     });
     const s = document.createElement('script');
     s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
-    s.onerror = () => { clearTimeout(late); s.remove(); no(new Error('network')); };
+    // لو الملف نفسه ماحمّلش نبدأ من الأول المرة الجاية. لو حمّل مابنحمّلوش مرتين
+    s.onerror = () => { s.remove(); osReady = null; window.OneSignalDeferred = undefined; no(new Error('network')); };
     document.head.appendChild(s);
-  }).catch(err => { osReady = null; window.OneSignalDeferred = undefined; throw err; });
+  });
+  const within = (p, secs) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), secs * 1000))]);
+  // وقف فين؟ 1: خدمة OneSignal ماحمّلتش، 2: ملف push ماركبش، 3: التلفون مارضيش يسجّل، 4: التسجيل ماوصلش لـ OneSignal
+  const pushStage = async () => {
+    if (!(window.OneSignal && window.OneSignal.User)) return '1';
+    const reg = (await navigator.serviceWorker.getRegistrations()).find(r => r.scope.endsWith('/push/'));
+    if (!reg) return '2';
+    return await reg.pushManager.getSubscription().catch(() => null) ? '4' : '3';
+  };
+  // optedIn لوحدها مش دليل: الاشتراك بيكتمل لما OneSignal يرجّع id للتلفون
+  const gotId = async (sub, secs) => { for (let i = 0; i < secs * 2 && !sub.id; i++) await new Promise(r => setTimeout(r, 500)); return !!sub.id; };
   const subscribe = async () => {
-    const os = await loadPush();
-    await os.User.PushSubscription.optIn();
-    if (!os.User.PushSubscription.optedIn) throw new Error('not opted in');
-    pushSaved('on'); paintBell(true);
+    try {
+      const os = await within(loadPush(), 30);
+      const sub = os.User.PushSubscription;
+      await within(sub.optIn(), 15);
+      if (!await gotId(sub, 8)) {
+        within(os.Notifications.requestPermission(), 20).catch(() => {});      // بيعيد تسجيل التلفون لو المحاولة الأولى وقعت
+        if (!await gotId(sub, 20)) throw new Error('no id');
+      }
+    } catch (_) { throw new Error(await pushStage()); }
+    pushSaved('ok'); paintBell(true);
   };
   const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   if ((PUSH_APP || isLocal) && !window.claude) {
     bell.hidden = false;
     // اللي وافق قبل كده: نكمّل الاشتراك في الهدوء لو النت كان وقع في النص
     const granted = canPush && Notification.permission === 'granted';
-    paintBell(granted && pushSaved() === 'on');
-    if (PUSH_APP && granted && ['on', 'want'].includes(pushSaved())) setTimeout(() => subscribe().catch(() => {}), 3000);
+    paintBell(granted && pushSaved() === 'ok');
+    if (PUSH_APP && granted && ['ok', 'on', 'want'].includes(pushSaved())) setTimeout(() => subscribe().catch(() => {}), 3000);
   }
   bell.addEventListener('click', async () => {
     if (bell.dataset.on) return say('<b>الإشعارات شغالة عندك ✓</b><p>هتوصلك تذكيرات الامتحانات من المكتبة.</p><button type="button" class="copy" data-push-off>وقّف الإشعارات</button>');
@@ -781,8 +797,11 @@ footer p{margin:0}
       await subscribe();
       say('<b>تمام، الإشعارات اشتغلت ✓</b><p>هنفكّرك بالامتحانات. بالتوفيق!</p>');
       gc({path: 'إشعارات/تفعيل', title: 'تفعيل الإشعارات', event: true});
-    } catch (_) {
-      say('<b>ما اكتملش التفعيل</b><p>غالبًا النت ضعيف. اضغط الزرار تاني، أو افتح التطبيق بعدين وهيكمّل لوحده.</p>');
+    } catch (err) {
+      const n = /^[1-4]$/.test(err && err.message) ? err.message : '0';
+      const why = {1: 'خدمة الإشعارات ماحمّلتش. جرّب نت تاني.', 2: 'ملف الإشعارات ماركبش. اقفل التطبيق وافتحه وجرّب تاني.', 3: 'التلفون ماقدرش يسجّل في خدمة الإشعارات. حدّث كروم وخدمات Google Play، واقفل الـ VPN لو شغال.', 4: 'التلفون جاهز بس التسجيل ماوصلش. غالبًا النت ضعيف.'}[n] || 'غالبًا النت ضعيف.';
+      say(`<b>ما اكتملش التفعيل (كود ${n})</b><p>${why}</p><p>اضغط الزرار تاني، أو افتح التطبيق بعدين وهيكمّل لوحده.</p>`);
+      gc({path: 'إشعارات/فشل-' + n, title: 'فشل تفعيل الإشعارات', event: true});
     } finally { bell.disabled = false; if (!bell.dataset.on) paintBell(false); }
   });
   tipBody.addEventListener('click', async e => {
@@ -790,7 +809,7 @@ footer p{margin:0}
     if (!b) return;
     b.disabled = true; b.textContent = 'لحظة…';
     try {
-      const os = await loadPush();
+      const os = await within(loadPush(), 30);
       await os.User.PushSubscription.optOut();
       pushSaved('off'); paintBell(false);
       say('<b>الإشعارات وقفت</b><p>تقدر ترجّعها من نفس الزرار في أي وقت.</p>');
